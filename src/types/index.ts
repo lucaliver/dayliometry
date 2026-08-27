@@ -1,9 +1,24 @@
-/** A single normalized Daylio entry. Note/scale *text* is intentionally not
+/** One reading of a Daylio scale on one entry.
+ *
+ * Daylio hangs a scale's levels off a fixed five-slot ladder, so `value` is
+ * a slot (1-5), not a rank among the levels: a four-level scale exports its
+ * levels as slots 1, 2, 4 and 5, which is why a perfectly valid reading can
+ * read "(5/4)". `levels` is how many levels the scale defines, and is
+ * therefore the wrong denominator to divide by — see analytics/scales.ts. */
+export interface EntryScale {
+  name: string;
+  value: number; // slot on the ladder, 1 = lowest
+  levels: number; // how many levels the scale defines
+  label: string | null; // the level's name, when the export carries one
+}
+
+/** A single normalized Daylio entry. Note *text* is intentionally not
  * carried past parsing — see Plan.md §3. `noteWords` is the one exception:
  * the note tokenized into lowercase words (language-independent, no NLP —
  * Plan.md Tier 1 "Notes word analysis"). It's a one-way transform of the
  * text, not the text itself, so it doesn't reopen full-text search or
- * storage of the original note (both explicit non-goals). */
+ * storage of the original note (both explicit non-goals). Scales are the
+ * other thing kept: they're numbers with a short level name, not prose. */
 export interface Entry {
   fullDate: string; // ISO yyyy-mm-dd
   date: Date;
@@ -11,6 +26,7 @@ export interface Entry {
   time: string;
   mood: string; // raw label as it appears in the CSV
   activities: string[];
+  scales: EntryScale[];
   noteWords: string[];
 }
 
@@ -192,6 +208,80 @@ export interface YearInReviewData {
   monthlySparkline: number[]; // avg mood per month present in scope, chronological
 }
 
+/** One level of a scale, with how often it was logged and how the day felt
+ * when it was. */
+export interface ScaleLevelStat {
+  value: number; // ladder slot
+  label: string; // the level's name, or its slot number when unnamed
+  count: number;
+  pctDays: number; // 0-100 of the entries that logged this scale
+  avgMood: number; // 0 = worst mood, same units as ScoredEntry.moodValue
+}
+
+/** One weekday's average for a scale. Every weekday is present even when
+ * nothing was logged on it — "you never rate work on a Sunday" is a real
+ * finding, not a row to hide (Plan.md principle 5). */
+export interface ScaleWeekdayStat {
+  dayIndex: number; // 0 = Monday
+  weekday: string; // label as it appears in the CSV, so it stays localized
+  avgValue: number | null; // null = never logged on this weekday
+  count: number;
+}
+
+/** One month of a scale's trend. Continuous across the scale's lifetime —
+ * a month it wasn't logged in is still present, carrying nulls, so a gap
+ * reads as a gap rather than a straight line through it. */
+export interface ScaleMonthPoint {
+  month: string; // YYYY-MM
+  avgValue: number | null;
+  avgMood: number | null; // mood on those same entries, for comparison
+  count: number;
+}
+
+/** How much more often an activity was logged on a scale's high days than
+ * on its low ones. A difference in frequency and nothing more — it does not
+ * say the activity moved the scale (Plan.md principle 6). */
+export interface ScaleActivityLink {
+  activity: string;
+  highPct: number; // 0-100 of high-level days
+  lowPct: number; // 0-100 of low-level days
+  diff: number; // percentage points, highPct - lowPct
+}
+
+/** The scale's top levels set against its bottom ones. */
+export interface ScaleContrast {
+  highLabel: string; // e.g. "Good-Great", built from the level names
+  lowLabel: string;
+  highDays: number;
+  lowDays: number;
+  moreOnHigh: ScaleActivityLink[]; // biggest positive diff first
+  moreOnLow: ScaleActivityLink[]; // biggest negative diff first
+}
+
+/** Everything the Scales section shows for one scale. Anything that needs
+ * more data than the history holds comes back empty or null rather than
+ * shakily estimated, and the section simply leaves that block out. */
+export interface ScaleStat {
+  name: string;
+  ladderMax: number; // top of the 1..N ladder `value`s are read against
+  levels: number; // levels the export says the scale defines
+  entriesLogged: number;
+  totalEntries: number; // coverage denominator
+  firstDate: Date;
+  lastDate: Date;
+  avgValue: number;
+  topLevel: ScaleLevelStat; // the most frequently logged level
+  levelStats: ScaleLevelStat[]; // worst -> best, matching moodOrder's direction
+  baselineAvgMood: number; // avg mood across the entries that logged this scale
+  /** Spearman rank correlation between level and mood, -1..1. Ranks rather
+   * than raw values because the ladder's slots aren't evenly spaced, and
+   * null below MIN_ENTRIES_FOR_CORRELATION or with only one level logged. */
+  moodCorrelation: number | null;
+  byMonth: ScaleMonthPoint[]; // empty when the scale is too young to trend
+  byWeekday: ScaleWeekdayStat[]; // empty when too thin to split seven ways
+  contrast: ScaleContrast | null;
+}
+
 export interface DashboardData {
   moodOrder: string[]; // worst -> best
   historyHeader: HistoryHeaderData;
@@ -201,6 +291,7 @@ export interface DashboardData {
   activityStats: ActivityYearStat[];
   moodDistribution: MoodDistributionRow[];
   standoutDays: StandoutDaysResult;
+  scales: ScaleStat[]; // empty when the export tracks no scales at all
   achievements: Achievement[];
   notesAnalysis: NotesAnalysisScope[];
   noteSearch: NoteSearchIndex;

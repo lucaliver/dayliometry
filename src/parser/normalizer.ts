@@ -1,4 +1,4 @@
-import type { Entry } from "../types";
+import type { Entry, EntryScale } from "../types";
 import type { RawDaylioRow } from "./csvParser";
 
 /** Two, not three: plenty of real words are two letters ("yt", "tv", "ok"),
@@ -65,9 +65,50 @@ function tokenizeNote(text: string): string[] {
   );
 }
 
-/** Converts raw CSV rows into normalized Entry objects. Scale and note text
- * are dropped here on purpose (Plan.md Part A §3) — parsing them fully is
- * future work — but the note's tokenized words are cheap to keep. */
+/** `Sleep quality: Good (4/5)` — the shape Daylio exports a scale reading
+ * in. The level name is matched non-greedily up to the *last* parenthesised
+ * fraction, so a level called "Good (ish)" survives. Note the `\s*`: Daylio
+ * separates the three parts with non-breaking spaces, not plain ones. */
+const SCALE_WITH_LABEL = /^(.+?):\s*(.+?)\s*\((\d+)\s*\/\s*(\d+)\)$/;
+
+/** `Sleep quality: 4/5` — the same reading from an export whose scale levels
+ * were never named. */
+const SCALE_BARE = /^(.+?):\s*(\d+)\s*\/\s*(\d+)$/;
+
+/** Splits the CSV's `scales` column into one reading per scale.
+ *
+ * The fraction is *not* a position out of a total: Daylio spreads a scale's
+ * levels over a fixed five-slot ladder and exports the slot, so a four-level
+ * scale reads "(1/4)", "(2/4)", "(4/4)", "(5/4)" — the last of which would be
+ * nonsense read as a fraction. Both numbers are kept as they came and left
+ * for analytics/scales.ts to interpret. */
+export function parseScales(raw: string): EntryScale[] {
+  const scales: EntryScale[] = [];
+
+  for (const part of raw.split("|")) {
+    // Trim first: this also strips the non-breaking spaces Daylio pads with.
+    const text = part.trim();
+    if (!text) continue;
+
+    const labelled = SCALE_WITH_LABEL.exec(text);
+    const bare = labelled ? null : SCALE_BARE.exec(text);
+    if (!labelled && !bare) continue;
+
+    const name = (labelled ?? bare!)[1].trim();
+    const label = labelled ? labelled[2].trim() : null;
+    const value = Number(labelled ? labelled[3] : bare![2]);
+    const levels = Number(labelled ? labelled[4] : bare![3]);
+    if (!name || value < 1 || levels < 1) continue;
+
+    scales.push({ name, value, levels, label: label || null });
+  }
+
+  return scales;
+}
+
+/** Converts raw CSV rows into normalized Entry objects. Note text
+ * is dropped here on purpose (Plan.md Part A §3), but the note's tokenized
+ * words are cheap to keep, and a scale reading is already a number. */
 export function normalizeRows(rows: RawDaylioRow[]): Entry[] {
   const entries: Entry[] = [];
 
@@ -84,6 +125,8 @@ export function normalizeRows(rows: RawDaylioRow[]): Entry[] {
       .map((a) => a.trim())
       .filter(Boolean);
 
+    const scales = parseScales(row.scales ?? "");
+
     const noteWords = tokenizeNote(`${row.note_title ?? ""} ${row.note ?? ""}`);
 
     entries.push({
@@ -93,6 +136,7 @@ export function normalizeRows(rows: RawDaylioRow[]): Entry[] {
       time: (row.time ?? "").trim(),
       mood,
       activities,
+      scales,
       noteWords,
     });
   }

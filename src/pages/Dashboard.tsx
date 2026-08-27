@@ -7,6 +7,7 @@ import { ActivityChanges } from "../components/ActivityChanges";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
 import { MoodDistribution } from "../components/MoodDistribution";
 import { StandoutDays } from "../components/StandoutDays";
+import { Scales } from "../components/Scales";
 import { NotesAnalysis } from "../components/NotesAnalysis";
 import { YearInReview } from "../components/YearInReview";
 import { Achievements } from "../components/Achievements";
@@ -78,6 +79,17 @@ export function Dashboard() {
         <StandoutDays standoutDays={dashboardData.standoutDays} moodOrder={dashboardData.moodOrder} />
       ),
     },
+    // Only worth a row in the sections menu if the export tracks any scales
+    // at all — plenty of Daylio users never turn the feature on.
+    ...(dashboardData.scales.length > 0
+      ? [
+          {
+            id: "scales",
+            label: "Scales",
+            node: <Scales scales={dashboardData.scales} moodOrder={dashboardData.moodOrder} />,
+          },
+        ]
+      : []),
     {
       id: "notes",
       label: "Notes",

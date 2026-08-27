@@ -7,6 +7,7 @@ import { getYearOverYear } from "../analytics/yearOverYear";
 import { getActivityStats } from "../analytics/activityStats";
 import { getMoodDistribution } from "../analytics/moodDistribution";
 import { getStandoutDays } from "../analytics/standoutDays";
+import { getScaleStats } from "../analytics/scales";
 import { getAchievements } from "../analytics/achievements";
 import { getNotesAnalysis } from "../analytics/notes";
 import { buildNoteSearchIndex } from "../analytics/noteSearch";
@@ -44,6 +45,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       activityStats,
       moodDistribution: getMoodDistribution(scored, moodOrder),
       standoutDays: getStandoutDays(scored, monthlyMood),
+      scales: getScaleStats(scored),
       achievements: getAchievements(scored, moodOrder),
       notesAnalysis: getNotesAnalysis(scored, moodOrder),
       noteSearch: buildNoteSearchIndex(scored, moodOrder),

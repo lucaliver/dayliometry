@@ -11,10 +11,11 @@ Runs entirely in the browser. No backend, no accounts, no data leaves your devic
 ## Features
 
 - Mood timeline with monthly average and moving average
-- Year over year comparison of mood, frequency, and activity diversity
+- Year over year comparison of mood, frequency and activity diversity
 - Activity change ranking (risers and fallers) with sparklines
 - Activity heatmap
 - Mood distribution over time
+- Scales level breakdown against mood, monthly trend, weekday pattern and activities correlation
 - Best/worst day drill-down
 - Notes word frequency analysis
 
