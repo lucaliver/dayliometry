@@ -1,10 +1,10 @@
 import { useState, type ComponentType } from "react";
 import type { Achievement } from "../types";
 import { Card } from "./Card";
+import { ShowMoreButton } from "./ShowMoreButton";
 import {
   BadgeIcon,
   BookIcon,
-  ChevronDownIcon,
   FlagIcon,
   FlameIcon,
   GhostIcon,
@@ -84,18 +84,11 @@ export function Achievements({ achievements }: { achievements: Achievement[] }) 
       </ul>
 
       {hasMore && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
-        >
-          {expanded ? "Show less" : `Show ${achievements.length - COLLAPSED_COUNT} more`}
-          <ChevronDownIcon
-            size={14}
-            className={`transition-transform ${expanded ? "rotate-180" : ""}`}
-          />
-        </button>
+        <ShowMoreButton
+          expanded={expanded}
+          hiddenCount={achievements.length - COLLAPSED_COUNT}
+          onToggle={() => setExpanded((v) => !v)}
+        />
       )}
     </Card>
   );

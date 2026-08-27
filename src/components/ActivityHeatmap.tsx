@@ -1,9 +1,16 @@
 import { useMemo, useState } from "react";
 import type { ActivityYearStat } from "../types";
 import { Card } from "./Card";
+import { ShowMoreButton } from "./ShowMoreButton";
 import { SortIcon } from "./icons";
 
 type SortMode = "frequency" | "increase" | "decrease" | "alphabetical";
+
+/** Opens on just the top few rows. A long-running tracker can accumulate
+ * dozens of activities, and a grid that tall pushes everything below it off
+ * the page before it has said anything. The sort control picks which few
+ * these are. */
+const COLLAPSED_ROWS = 6;
 
 const SORTERS: Record<SortMode, (a: ActivityYearStat, b: ActivityYearStat) => number> = {
   frequency: (a, b) => b.overallPctDays - a.overallPctDays,
@@ -27,9 +34,11 @@ function cellStyle(pct: number): { background: string; color: string } {
 
 export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
   const [sortMode, setSortMode] = useState<SortMode>("frequency");
+  const [expanded, setExpanded] = useState(false);
   const years = stats[0]?.byYear.map((y) => y.year) ?? [];
 
   const sorted = useMemo(() => [...stats].sort(SORTERS[sortMode]), [stats, sortMode]);
+  const visible = expanded ? sorted : sorted.slice(0, COLLAPSED_ROWS);
 
   return (
     <Card
@@ -58,7 +67,11 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
           ancestor's own border-radius in Chromium/WebKit, so the corner
           clipping has to happen one level up from the scroll container. */}
       <div className="overflow-hidden rounded-xl">
-        <div className="thin-scrollbar max-h-[28rem] overflow-x-auto overflow-y-auto">
+        <div
+          className={`thin-scrollbar overflow-x-auto ${
+            expanded ? "max-h-[28rem] overflow-y-auto" : ""
+          }`}
+        >
           <div
             className="grid min-w-fit gap-y-1"
             style={{ gridTemplateColumns: `minmax(9rem, 1fr) repeat(${years.length}, 3.25rem)` }}
@@ -75,7 +88,7 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
               </div>
             ))}
 
-            {sorted.map((activity) => (
+            {visible.map((activity) => (
               <div key={activity.activity} className="contents">
                 <div className="sticky left-0 z-10 truncate bg-(--color-surface) py-1 pr-2 text-sm">
                   {activity.activity}
@@ -98,6 +111,14 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
           </div>
         </div>
       </div>
+
+      {sorted.length > COLLAPSED_ROWS && (
+        <ShowMoreButton
+          expanded={expanded}
+          hiddenCount={sorted.length - COLLAPSED_ROWS}
+          onToggle={() => setExpanded((v) => !v)}
+        />
+      )}
     </Card>
   );
 }
