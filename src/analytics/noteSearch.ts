@@ -52,10 +52,10 @@ function periodRange(first: Date, last: Date, granularity: "year" | "month"): st
 /** Puts a search box query through the same character rules as note
  * tokenization, so what someone types can actually match what was indexed.
  * Only the first word survives — the index is word-level, so a phrase has
- * nothing to match against. Unlike the tokenizer this keeps 1-2 letter
- * fragments: they're never indexed words themselves, but they are what
- * someone has typed partway through a longer one, and the suggestion list
- * runs off them. */
+ * nothing to match against. Unlike the tokenizer this keeps fragments below
+ * MIN_WORD_LENGTH: a single letter is never an indexed word itself, but it
+ * is what someone has typed partway through a longer one, and the
+ * suggestion list runs off it. */
 export function normalizeQuery(raw: string): string {
   return splitWords(raw)[0] ?? "";
 }

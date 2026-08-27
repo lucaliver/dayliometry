@@ -7,11 +7,19 @@ const MAX_WORDS_PER_MOOD = 4;
 // only a couple of times looks artificially "distinctive" purely from
 // small-sample noise.
 const MIN_MOOD_WORD_COUNT = 5;
+/** The cloud and the per-mood lists pick words to show you unprompted, and
+ * at two letters nearly everything is grammar — "to", "de", "il" would
+ * crowd out the words that actually say something. The search index keeps
+ * them (parser/normalizer.ts): there you've named the word you want, so
+ * "yt" should find its notes. */
+const MIN_DISPLAY_WORD_LENGTH = 3;
 
 function countWords(entries: ScoredEntry[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const e of entries) {
-    for (const w of e.noteWords) counts.set(w, (counts.get(w) ?? 0) + 1);
+    for (const w of e.noteWords) {
+      if (w.length >= MIN_DISPLAY_WORD_LENGTH) counts.set(w, (counts.get(w) ?? 0) + 1);
+    }
   }
   return counts;
 }
