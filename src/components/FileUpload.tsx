@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { parseDaylioCsv } from "../parser/csvParser";
 import { normalizeRows } from "../parser/normalizer";
 import { useData } from "../data/useData";
@@ -46,7 +46,7 @@ export function FileUpload() {
     };
   }, [showHelp]);
 
-  async function handleFile(file: File) {
+  const handleFile = useCallback(async function handleFile(file: File) {
     setError(null);
     setIsOpening(false);
     setIsLoading(true);
@@ -70,10 +70,78 @@ export function FileUpload() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [loadEntries]);
+
+  // The drop target is the whole window, not just the dashed box: a file
+  // dragged onto this page is unambiguous, and aiming for the box is fiddly
+  // — especially on a laptop trackpad. dragover has to preventDefault
+  // everywhere regardless, or a near-miss lands outside the box and the
+  // browser navigates away to open the file itself.
+  useEffect(() => {
+    // dragenter/dragleave fire again for every element crossed on the way
+    // in, so a depth count is what tells an actual exit from a child
+    // boundary. Live outside React state: these fire far faster than
+    // renders, and only the 0/non-0 transition needs to reach the UI.
+    let depth = 0;
+    const carriesFiles = (e: DragEvent) =>
+      Array.from(e.dataTransfer?.types ?? []).includes("Files");
+
+    function handleDragEnter(e: DragEvent) {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      depth += 1;
+      setIsDragging(true);
+    }
+    function handleDragOver(e: DragEvent) {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    }
+    function handleDragLeave(e: DragEvent) {
+      if (!carriesFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setIsDragging(false);
+    }
+    function handleDrop(e: DragEvent) {
+      e.preventDefault();
+      depth = 0;
+      setIsDragging(false);
+      // Still swallowed while a file is already parsing — the default was
+      // prevented above, so ignoring it here drops it harmlessly instead of
+      // letting the browser open it.
+      if (isLoading) return;
+      const file = e.dataTransfer?.files[0];
+      if (file) void handleFile(file);
+    }
+
+    // A drag abandoned with Escape doesn't always leave through the window
+    // edge, so the count can be left standing with the overlay still up.
+    function handleDragEnd() {
+      depth = 0;
+      setIsDragging(false);
+    }
+
+    window.addEventListener("dragenter", handleDragEnter);
+    window.addEventListener("dragover", handleDragOver);
+    window.addEventListener("dragleave", handleDragLeave);
+    window.addEventListener("dragend", handleDragEnd);
+    window.addEventListener("drop", handleDrop);
+    return () => {
+      window.removeEventListener("dragenter", handleDragEnter);
+      window.removeEventListener("dragover", handleDragOver);
+      window.removeEventListener("dragleave", handleDragLeave);
+      window.removeEventListener("dragend", handleDragEnd);
+      window.removeEventListener("drop", handleDrop);
+    };
+  }, [handleFile, isLoading]);
 
   return (
     <div className="flex min-h-dvh flex-col items-center p-5">
+      {/* Marks the whole viewport as the target while a file is over it.
+          pointer-events-none so it never eats the drag events themselves. */}
+      {isDragging && (
+        <div className="pointer-events-none fixed inset-0 z-40 m-2 rounded-3xl border-2 border-dashed border-(--color-accent) bg-(--color-accent)/5" />
+      )}
       <div className="flex w-full flex-1 items-center justify-center">
         <div className="w-full max-w-md animate-fade-in-up text-center">
           <h1 className="mb-2 text-4xl font-extrabold tracking-tight">
@@ -93,17 +161,6 @@ export function FileUpload() {
           ) : (
             <label
               onClick={() => setIsOpening(true)}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                const file = e.dataTransfer.files[0];
-                if (file) void handleFile(file);
-              }}
               className={`block cursor-pointer rounded-3xl border-2 border-dashed p-10 transition-all duration-200 ${
                 isDragging
                   ? "scale-[1.02] border-(--color-accent) bg-(--color-surface-2)"
@@ -117,7 +174,9 @@ export function FileUpload() {
                 </div>
               ) : (
                 <>
-                  <p className="font-semibold">Drop your Daylio CSV export here</p>
+                  <p className="font-semibold">
+                    {isDragging ? "Drop it anywhere on this page" : "Drop your Daylio CSV export here"}
+                  </p>
                   <p className="mt-1 text-sm text-(--color-text-secondary)">
                     or tap to choose a file
                   </p>
