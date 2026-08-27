@@ -5,6 +5,14 @@ import { useData } from "../data/useData";
 import { Spinner } from "./Spinner";
 import { ChevronDownIcon } from "./icons";
 
+/** A control as it's labelled in Daylio's own UI. Picked out of the
+ * sentence so the export steps can be followed by scanning for the thing to
+ * tap, rather than read end to end — quotes around them did the same job
+ * far more weakly. */
+function AppLabel({ children }: { children: string }) {
+  return <b className="font-semibold text-(--color-text-primary)">{children}</b>;
+}
+
 export function FileUpload() {
   const { loadEntries } = useData();
   const [error, setError] = useState<string | null>(null);
@@ -226,10 +234,16 @@ export function FileUpload() {
                 <p className="mb-2 text-sm font-semibold text-(--color-text-primary)">
                   Export from Daylio
                 </p>
-                <ol className="list-decimal space-y-1.5 pl-5 text-sm text-(--color-text-secondary)">
-                  <li>Open Daylio and tap "More" in the bottom bar.</li>
-                  <li>Scroll down and tap "Export entries."</li>
-                  <li>Choose "CSV table" and save the file.</li>
+                <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-(--color-text-secondary)">
+                  <li>
+                    Open Daylio and tap <AppLabel>More</AppLabel> in the bottom bar.
+                  </li>
+                  <li>
+                    Scroll down to <AppLabel>Export entries</AppLabel>.
+                  </li>
+                  <li>
+                    Pick <AppLabel>CSV table</AppLabel> and save the file.
+                  </li>
                 </ol>
               </div>
             )}
