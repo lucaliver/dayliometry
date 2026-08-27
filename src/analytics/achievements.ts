@@ -3,6 +3,25 @@ import { formatDate } from "../lib/format";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/** Every badge below is gated on one of these. The bar is "would a person
+ * find this remarkable?", not "did this ever happen?" — one stray entry
+ * after midnight is an accident, and announcing it as a Night Owl badge
+ * makes the whole card feel like it's grasping. Set so a badge means a real
+ * pattern turned up; a short history simply earns fewer of them. */
+const MIN_ODD_HOUR_ENTRIES = 10; // night owl / early bird
+const MIN_ACTIVITY_STREAK = 7; // the regular: a full week, every day
+const MIN_ONE_HIT_ACTIVITIES = 5;
+const MIN_SILENT_DAYS = 14; // the great disappearance: over a fortnight gone
+const MIN_IDENTICAL_DAYS = 5; // groundhog day
+const MIN_LONG_NOTE_WORDS = 150; // war and peace: an essay, not a paragraph
+const MIN_COMPLETIONIST_ACTIVITIES = 10;
+/** Some badges make a claim about the sweep of a history — "never mentioned
+ * again", "across your whole history" — and those are empty words until
+ * there is a history to sweep. On a single entry every activity on it has
+ * been logged exactly once, which is not a one-hit wonder, just a new
+ * account. */
+const MIN_ENTRIES_FOR_HISTORY_BADGES = 30;
+
 function parseHour(time: string): number | null {
   const m = /^(\d{1,2}):/.exec(time);
   return m ? Number(m[1]) : null;
@@ -23,7 +42,7 @@ function findNightOwl(entries: ScoredEntry[]): Achievement | null {
     const h = parseHour(e.time);
     return h !== null && h >= 0 && h < 4;
   }).length;
-  if (count === 0) return null;
+  if (count < MIN_ODD_HOUR_ENTRIES) return null;
   return {
     id: "night-owl",
     title: "Night Owl",
@@ -36,7 +55,7 @@ function findEarlyBird(entries: ScoredEntry[]): Achievement | null {
     const h = parseHour(e.time);
     return h !== null && h >= 5 && h < 7;
   }).length;
-  if (count === 0) return null;
+  if (count < MIN_ODD_HOUR_ENTRIES) return null;
   return {
     id: "early-bird",
     title: "Early Bird",
@@ -65,7 +84,7 @@ function findTheRegular(entries: ScoredEntry[]): Achievement | null {
     if (!best || maxStreak > best.streak) best = { activity, streak: maxStreak };
   }
 
-  if (!best || best.streak < 4) return null;
+  if (!best || best.streak < MIN_ACTIVITY_STREAK) return null;
   return {
     id: "the-regular",
     title: "The Regular",
@@ -74,6 +93,7 @@ function findTheRegular(entries: ScoredEntry[]): Achievement | null {
 }
 
 function findOneHitWonders(entries: ScoredEntry[]): Achievement | null {
+  if (entries.length < MIN_ENTRIES_FOR_HISTORY_BADGES) return null;
   const daysByActivity = new Map<string, Set<string>>();
   for (const e of entries) {
     for (const a of e.activities) {
@@ -82,7 +102,7 @@ function findOneHitWonders(entries: ScoredEntry[]): Achievement | null {
     }
   }
   const oneHit = Array.from(daysByActivity.entries()).filter(([, days]) => days.size === 1);
-  if (oneHit.length === 0) return null;
+  if (oneHit.length < MIN_ONE_HIT_ACTIVITIES) return null;
   return {
     id: "one-hit-wonders",
     title: "One-Hit Wonders",
@@ -103,7 +123,7 @@ function findGreatDisappearance(entries: ScoredEntry[]): Achievement | null {
       end = days[i];
     }
   }
-  if (maxGap < 7) return null;
+  if (maxGap < MIN_SILENT_DAYS) return null;
   return {
     id: "great-disappearance",
     title: "The Great Disappearance",
@@ -125,7 +145,7 @@ function findGroundhogDay(entries: ScoredEntry[]): Achievement | null {
     if (!best || days.size > best.days) best = { activities, days: days.size };
   }
 
-  if (!best || best.days < 3) return null;
+  if (!best || best.days < MIN_IDENTICAL_DAYS) return null;
   return {
     id: "groundhog-day",
     title: "Groundhog Day",
@@ -135,7 +155,7 @@ function findGroundhogDay(entries: ScoredEntry[]): Achievement | null {
 
 function findWarAndPeace(entries: ScoredEntry[]): Achievement | null {
   const wordiest = [...entries].sort((a, b) => b.noteWords.length - a.noteWords.length)[0];
-  if (!wordiest || wordiest.noteWords.length < 50) return null;
+  if (!wordiest || wordiest.noteWords.length < MIN_LONG_NOTE_WORDS) return null;
   return {
     id: "war-and-peace",
     title: "War and Peace",
@@ -146,10 +166,16 @@ function findWarAndPeace(entries: ScoredEntry[]): Achievement | null {
 function findMoodRollercoaster(entries: ScoredEntry[], moodOrder: string[]): Achievement | null {
   let biggest: { swing: number; a: ScoredEntry; b: ScoredEntry } | null = null;
   for (let i = 1; i < entries.length; i++) {
+    // Adjacent in the log isn't enough — after a month away from the app,
+    // two neighbouring entries are a month apart, and calling that a
+    // back-to-back swing would be wrong on both words.
+    if (dayDiff(entries[i - 1].fullDate, entries[i].fullDate) > 1) continue;
     const swing = Math.abs(entries[i].moodValue - entries[i - 1].moodValue);
     if (!biggest || swing > biggest.swing) biggest = { swing, a: entries[i - 1], b: entries[i] };
   }
-  const threshold = Math.max(2, moodOrder.length - 2);
+  // The whole scale, worst straight to best. Anything less is an ordinary
+  // couple of days, and this badge claims a rollercoaster.
+  const threshold = Math.max(2, moodOrder.length - 1);
   if (!biggest || biggest.swing < threshold) return null;
   return {
     id: "mood-rollercoaster",
@@ -173,11 +199,15 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
   };
 
   const totalActivities = new Set(entries.flatMap((e) => e.activities)).size;
-  const completionist: Achievement = {
-    id: "completionist",
-    title: "The Completionist",
-    description: `${totalActivities} different activities logged across your whole history.`,
-  };
+  const completionist: Achievement | null =
+    totalActivities >= MIN_COMPLETIONIST_ACTIVITIES &&
+    entries.length >= MIN_ENTRIES_FOR_HISTORY_BADGES
+      ? {
+          id: "completionist",
+          title: "The Completionist",
+          description: `${totalActivities} different activities logged across your whole history.`,
+        }
+      : null;
 
   const conditional = [
     findNightOwl(entries),
@@ -190,5 +220,7 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
     findMoodRollercoaster(entries, moodOrder),
   ].filter((a): a is Achievement => a !== null);
 
-  return [originStory, ...conditional.slice(0, 6), completionist];
+  // The origin story is the one unconditional badge: a first entry always
+  // exists and is always a milestone.
+  return [originStory, ...conditional.slice(0, 6), ...(completionist ? [completionist] : [])];
 }
