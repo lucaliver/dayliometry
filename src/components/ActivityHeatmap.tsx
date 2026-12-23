@@ -44,7 +44,7 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
   return (
     <Card
       section="activityHeatmap"
-      subtitle="% of tracked days each activity appears on, per year"
+      subtitle="% of days, by year"
       action={
         <div className="flex items-center gap-1.5 rounded-full bg-(--color-button) pl-3 pr-1">
           <Icon

@@ -111,7 +111,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
 
       <CardPart
         title="Mood by level"
-        note={`Bar length is how often you logged the level, colour is the average mood on those days (${displayMood(scale.baselineAvgMood)} across all of them)`}
+        note={`Bar: how often. Color: average mood (${displayMood(scale.baselineAvgMood)} overall).`}
       >
         <ul className="space-y-3">
           {levelsDesc.map((level) => (
@@ -148,10 +148,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
       </CardPart>
 
       {expanded && scale.byMonth.length > 0 && (
-        <CardPart
-          title="Over time"
-          note="Monthly average, next to the mood logged on those same entries"
-        >
+        <CardPart title="Over time" note="Monthly average, with mood">
           <div className="h-64 w-full">
             <ResponsiveContainer>
               <ComposedChart data={scale.byMonth} margin={{ left: 0, right: 0, top: 4 }}>
@@ -236,7 +233,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
       )}
 
       {expanded && scale.byWeekday.length > 0 && (
-        <CardPart title="By weekday" note={`Average out of ${scale.ladderMax}`}>
+        <CardPart title="By weekday" note={`Average, out of ${scale.ladderMax}`}>
           <ul className="space-y-2">
             {scale.byWeekday.map((day) => (
               <li key={day.dayIndex} className="flex items-center gap-2.5">
@@ -267,10 +264,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
       )}
 
       {expanded && scale.contrast && (
-        <CardPart
-          title="High days vs low days"
-          note="Activities you logged more often on one side of the scale than the other"
-        >
+        <CardPart title="High days vs low days" note="Activities more common on one side">
           <div className="space-y-4">
             {scale.contrast.moreOnHigh.length > 0 && (
               <div>
@@ -318,10 +312,7 @@ export function Scales({ scales, moodOrder }: { scales: ScaleStat[]; moodOrder: 
   const panel = <ScalePanel key={active.name} scale={active} moodOrder={moodOrder} />;
 
   return (
-    <Card
-      section="scales"
-      subtitle="Your scales and how their value correlates to moods and activities"
-    >
+    <Card section="scales" subtitle="How they go with mood and activities">
       {scales.length > 1 ? (
         <Tabs
           label="Scale"

@@ -54,7 +54,7 @@ function getLinkInsights(links: ActivityLink[]): Candidate[] {
         kind: sameDay.difference > 0 ? "better" : "worse",
         activity,
         strength: sameDay.strength,
-        text: rich`On the ${strong(sameDay.days)} days with ${name}, your mood was ${moodPoints(sameDay.difference)} than on other days of the same months.`,
+        text: rich`Mood is ${moodPoints(sameDay.difference)} on days with ${name} (${sameDay.days} days).`,
       });
     }
     if (nextDay?.isClear) {
@@ -62,7 +62,7 @@ function getLinkInsights(links: ActivityLink[]): Candidate[] {
         kind: "nextDay",
         activity,
         strength: nextDay.strength,
-        text: rich`The day after ${name}, your mood was ${moodPoints(nextDay.difference)} than usual, over ${strong(nextDay.days)} days.`,
+        text: rich`Mood is ${moodPoints(nextDay.difference)} the day after ${name} (${nextDay.days} days).`,
       });
     }
   }
@@ -103,7 +103,7 @@ function getHabitInsights(
         kind: change > 0 ? "rising" : "fading",
         activity,
         strength,
-        text: rich`${name} went from ${strong(`${Math.round(first * 100)}%`)} of your days in ${firstYear} to ${strong(`${Math.round(last * 100)}%`)} in ${lastYear}.`,
+        text: rich`${name} went from ${strong(`${Math.round(first * 100)}%`)} of days in ${firstYear} to ${strong(`${Math.round(last * 100)}%`)} in ${lastYear}.`,
       });
     }
 
@@ -114,7 +114,7 @@ function getHabitInsights(
         kind: "habit",
         activity,
         strength: MIN_STRENGTH + (HABIT_MAX_RANGE - range) / 5,
-        text: rich`${name} is your steadiest habit: around ${strong(`${Math.round(overall)}%`)} of your days, from ${firstYear} to ${lastYear}.`,
+        text: rich`${name} is a steady habit: about ${strong(`${Math.round(overall)}%`)} of days, ${firstYear}–${lastYear}.`,
       });
     }
   }
@@ -143,7 +143,7 @@ function getYearInsights(
       candidates.push({
         kind: "bestYear",
         strength,
-        text: rich`${strong(best.year)} was clearly your best year for mood, averaging ${strong(formatMood(best.avgMood, moodOrder))}.`,
+        text: rich`${strong(best.year)} was your best year: ${strong(formatMood(best.avgMood, moodOrder))} on average.`,
       });
     }
   }
@@ -156,7 +156,7 @@ function getYearInsights(
     candidates.push({
       kind: "logging",
       strength: MIN_STRENGTH + Math.abs(change) / 50,
-      text: rich`You logged ${signedPct(change)} entries in ${strong(row.year)} compared with the year before.`,
+      text: rich`${signedPct(change)} entries in ${strong(row.year)}, compared with ${row.year - 1}.`,
     });
   });
   return candidates;
@@ -171,7 +171,7 @@ function getScaleInsights(scales: ScaleStat[]): Candidate[] {
       {
         kind: "scale" as const,
         strength: Math.abs(r) * Math.sqrt(scale.entriesLogged),
-        text: rich`When ${strong(`"${scale.name}"`)} is higher, your mood tends to be ${{ text: direction, tone: r > 0 ? "positive" : "negative" }}, over ${strong(scale.entriesLogged)} entries.`,
+        text: rich`Mood tends to be ${{ text: direction, tone: r > 0 ? "positive" : "negative" }} when ${strong(`"${scale.name}"`)} is high (${scale.entriesLogged} entries).`,
       },
     ];
   });

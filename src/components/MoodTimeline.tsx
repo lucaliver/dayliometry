@@ -57,10 +57,7 @@ export function MoodTimeline({
   const isIsolated = (i: number) => hasMood(i) && !hasMood(i - 1) && !hasMood(i + 1);
 
   return (
-    <Card
-      section="timeline"
-      subtitle="Monthly average mood, with a 3-month moving average and words written per month"
-    >
+    <Card section="timeline" subtitle="Monthly mood and words written">
       <div className="h-80 w-full">
         <ResponsiveContainer>
           <ComposedChart data={monthlyMood} margin={{ left: 8, right: 8, top: 8 }}>
@@ -103,6 +100,7 @@ export function MoodTimeline({
               wrapperStyle={{ zIndex: 1 }}
               contentStyle={TOOLTIP_STYLE}
               labelStyle={{ color: "var(--color-text-primary)" }}
+              labelFormatter={(month) => formatMonthShort(String(month))}
               formatter={(value, name) =>
                 name === "Words written"
                   ? [value, name]

@@ -54,10 +54,7 @@ export function ActivityChanges({ stats }: { stats: ActivityYearStat[] }) {
   const active = tabs[tabIndex];
 
   return (
-    <Card
-      section="activityChanges"
-      subtitle="Biggest movers by % of tracked days, first year vs. last year"
-    >
+    <Card section="activityChanges" subtitle="% of days, first year vs. last">
       <Tabs
         label="Activity change category"
         tabs={tabs.map((t) => t.label)}

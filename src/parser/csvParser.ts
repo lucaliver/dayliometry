@@ -21,7 +21,7 @@ export function parseDaylioCsv(file: File): Promise<RawDaylioRow[]> {
       transformHeader: (h) => h.trim().replace(/^\uFEFF/, ""),
       complete: (results) => {
         if (!results.data.length) {
-          reject(new Error("The CSV file appears to be empty."));
+          reject(new Error("This file is empty."));
           return;
         }
         resolve(results.data);

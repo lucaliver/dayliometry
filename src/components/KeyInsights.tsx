@@ -34,7 +34,7 @@ export function KeyInsights({ insights }: { insights: Insight[] }) {
   const openActivity = useOpenActivity();
 
   return (
-    <Card section="insights" subtitle="The clearest patterns in your history">
+    <Card section="insights" subtitle="Your clearest patterns">
       <ul>
         {insights.map(({ kind, text, activity }, i) => {
           const { icon, color } = LOOKS[kind];

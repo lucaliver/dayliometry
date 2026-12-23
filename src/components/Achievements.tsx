@@ -67,7 +67,7 @@ export function Achievements({ achievements }: { achievements: Achievement[] }) 
   const [celebrated, setCelebrated] = useState({ id: achievements[0]?.id, taps: 0 });
 
   return (
-    <Card section="achievements" subtitle="Strange patterns in your data">
+    <Card section="achievements" subtitle="Odd things in your data">
       <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {achievements.map(({ id, title, description }) => (
           <li key={id} className="flex items-center gap-4">

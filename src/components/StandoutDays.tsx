@@ -19,7 +19,7 @@ export function StandoutDays({
   const isCurrentMonth = bestMonth?.month === monthKey(new Date());
 
   return (
-    <Card section="standoutDays" subtitle="Your highest-mood days. Tap one for details.">
+    <Card section="standoutDays" subtitle="Tap one for details">
       {bestMonth && (
         <div className="mb-3 flex items-center gap-4 rounded-2xl bg-(--color-accent-dim) px-4 py-3.5">
           <MoodFace index={Math.round(bestMonth.avgMood)} total={moodOrder.length} size={44} />

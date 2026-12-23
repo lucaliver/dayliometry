@@ -115,7 +115,7 @@ export function YearInReview({
   }
 
   return (
-    <Card section="share" subtitle="A vertical card for Instagram, Reddit, wherever.">
+    <Card section="share" subtitle="A card for your stories">
       <Tabs
         label="Share scope"
         tabs={scopes.map((s) => s.label)}
@@ -159,7 +159,7 @@ export function YearInReview({
 
         {status === "error" && (
           <p className="mt-3 text-center text-sm" style={{ color: "var(--color-negative)" }}>
-            Couldn't create the image on this browser. Try again, or screenshot the preview above.
+            Couldn't create the image. Try again, or take a screenshot.
           </p>
         )}
       </Tabs>

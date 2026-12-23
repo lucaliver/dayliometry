@@ -114,9 +114,7 @@ function MoodBreakdown({ result, moodOrder }: { result: WordSearchResult; moodOr
   const hasLowSample = rows.some((m) => m.notesInMood < LOW_SAMPLE_NOTES);
 
   // A share, not a count: otherwise the most logged mood would top every word.
-  const hint = `Share of each mood's notes that mention “${result.word}”${
-    hasLowSample ? ", dimmed where there are too few notes to read much into" : ""
-  }`;
+  const hint = `% of notes with “${result.word}”${hasLowSample ? ". Dimmed: too few notes" : ""}`;
 
   return (
     <Section title="In each mood" hint={hint}>
@@ -180,7 +178,7 @@ function TrendChart({
   return (
     <Section
       title={byYear ? "Over the years" : "Month by month"}
-      hint={`Times written each ${unit}, colored by the mood you logged it with, and the share of that ${unit}'s notes it appears in`}
+      hint={`Times written per ${unit}, by mood, and share of notes`}
     >
       <div className="h-56 w-full">
         <ResponsiveContainer>
@@ -277,7 +275,7 @@ function Result({
   return (
     <div className="mt-6">
       <p className="text-lg font-bold tracking-tight">
-        “{result.word}” shows up in {result.notes} of your {result.totalNotes} notes
+        “{result.word}” is in {result.notes} of {result.totalNotes} notes
       </p>
 
       <div className="mt-3">
@@ -292,10 +290,7 @@ function Result({
       />
 
       {result.companions.length > 0 && (
-        <Section
-          title="Often written alongside"
-          hint="Words that share a note with it more often than they do elsewhere"
-        >
+        <Section title="Often written alongside" hint="Common in the same notes">
           <div className="flex flex-wrap gap-1.5">
             {result.companions.map((c) => (
               <WordChip
@@ -310,7 +305,7 @@ function Result({
       )}
 
       {related.length > 0 && (
-        <Section title="Related words" hint="Other words you wrote that contain this one">
+        <Section title="Related words" hint="Words containing this one">
           <div className="flex flex-wrap gap-1.5">
             {related.map((w) => (
               <WordChip key={w.word} word={w.word} detail={`${w.mentions}×`} onSelect={onSelect} />
@@ -365,8 +360,8 @@ export function NoteWordSearch({
             type="text"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search a word from your notes…"
-            aria-label="Search a word from your notes"
+            placeholder="Search your notes…"
+            aria-label="Search your notes"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -399,13 +394,12 @@ export function NoteWordSearch({
         <Result result={result} index={index} related={related} onSelect={onSelectWord} />
       ) : normalized.length === 0 ? (
         <p className="mt-2.5 text-sm text-(--color-text-tertiary)">
-          See how often you wrote a word, which moods you wrote it in, and how that changed — across
-          all {index.notes.length} of your notes.
+          How often you wrote it, when and in which moods.
         </p>
       ) : suggestions.length > 0 ? (
         <div className="mt-3">
           <p className="mb-2 text-sm text-(--color-text-tertiary)">
-            No note has exactly “{normalized}”. Did you mean:
+            No “{normalized}”. Did you mean:
           </p>
           <div className="flex flex-wrap gap-1.5">
             {suggestions.slice(0, MAX_INLINE_SUGGESTIONS).map((w) => (
@@ -420,7 +414,7 @@ export function NoteWordSearch({
         </div>
       ) : (
         <p className="mt-2.5 text-sm text-(--color-text-tertiary)">
-          Nothing in your notes contains “{normalized}”.
+          No notes with “{normalized}”.
           {normalized.length < MIN_WORD_LENGTH &&
             ` Words shorter than ${MIN_WORD_LENGTH} letters aren't counted.`}
         </p>

@@ -21,7 +21,7 @@ export function MoodDistribution({
   );
 
   return (
-    <Card section="distribution" subtitle="How the mix of mood states shifted year to year">
+    <Card section="distribution" subtitle="Your mix of moods, year by year">
       <div className="h-72 w-full">
         <ResponsiveContainer>
           <BarChart data={rows} margin={{ left: 8, right: 10 }}>

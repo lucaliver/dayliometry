@@ -37,8 +37,8 @@ function AppError() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-5 p-5 text-center">
       <p className="max-w-md text-(--color-text-secondary)">
-        Something went wrong. Try reloading the page. If it keeps happening, start again: this also
-        deletes any data saved in this browser.
+        Something went wrong. Try reloading. "Start again" also deletes the data saved in this
+        browser.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <button

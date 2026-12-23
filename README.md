@@ -44,7 +44,7 @@ Runs entirely in the browser: no backend, no accounts, no data leaves your devic
 
 - Any number of moods, activities and scales, with names in any language. You confirm the order of your moods. Only English common words are left out of the word cloud
 - Sections you do not need can be hidden
-- Optional saving in the browser, off by default, with one click to delete
+- Saving in the browser is optional, with one click to delete
 
 ## Principles
 

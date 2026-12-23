@@ -59,7 +59,7 @@ function getSections(data: DashboardData): Partial<Record<SectionId, ReactNode>>
       scales: <Scales scales={data.scales} moodOrder={moodOrder} />,
     }),
     ...(hasActivities && {
-      activityMood: <ActivityMood links={data.activityLinks} moodOrder={moodOrder} />,
+      activityMood: <ActivityMood links={data.activityLinks} />,
       activityHeatmap: <ActivityHeatmap stats={data.activityStats} />,
     }),
     ...(hasActivities &&
@@ -156,7 +156,7 @@ export function Dashboard() {
                   fallback={
                     <Card section={id}>
                       <p className="text-sm text-(--color-text-secondary)">
-                        This section could not be shown. The others are not affected.
+                        Couldn't show this section.
                       </p>
                     </Card>
                   }
@@ -167,14 +167,13 @@ export function Dashboard() {
             ))
           ) : (
             <p className="py-16 text-center text-(--color-text-secondary)">
-              All sections are hidden. Use "Sections" above to bring some back.
+              All sections are hidden. Turn some on in "Sections".
             </p>
           )}
         </main>
 
         <footer className="mx-auto w-full max-w-5xl px-6 pt-8 text-center text-sm text-(--color-text-tertiary)">
-          No data collected. Everything above runs locally in your browser. Not affiliated with
-          Daylio.
+          Your data stays in your browser. Not affiliated with Daylio.
         </footer>
       </div>
 

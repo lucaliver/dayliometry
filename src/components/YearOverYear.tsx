@@ -33,10 +33,7 @@ export function YearOverYear({
 }) {
   const scrollRef = useScrollToEnd<HTMLDivElement>();
   return (
-    <Card
-      section="yearOverYear"
-      subtitle="Each year compared to the one before it, or to the same part of it when a year is partial"
-    >
+    <Card section="yearOverYear" subtitle="Compared with the year before">
       {/* Clipped one level up: see ActivityHeatmap.tsx. */}
       <div className="overflow-hidden rounded-xl">
         <div ref={scrollRef} className="thin-scrollbar overflow-x-auto">

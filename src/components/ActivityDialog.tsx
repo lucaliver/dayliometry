@@ -63,7 +63,7 @@ export function ActivityDialog({
           </h2>
           <p className="text-sm text-(--color-text-secondary)">
             {detail.daysWithIt} {detail.daysWithIt === 1 ? "day" : "days"},{" "}
-            {detail.pctDays < 1 ? "less than 1" : Math.round(detail.pctDays)}% of those you tracked
+            {detail.pctDays < 1 ? "less than 1" : Math.round(detail.pctDays)}% of the total
           </p>
         </div>
       </div>
@@ -73,12 +73,12 @@ export function ActivityDialog({
         <DifferenceTile label="Mood the day after" value={link?.nextDay ?? null} />
       </div>
       <p className="mt-2 text-sm text-(--color-text-tertiary)">
-        Compared with your other days in the same months. It does not mean one causes the other.
+        Compared with other days of the same months. This doesn't prove a cause.
       </p>
 
       <CardPart
         title={unit === "year" ? "Over the years" : "Month by month"}
-        note={`% of tracked days, from ${formatDate(detail.firstDate)} to ${formatDate(detail.lastDate)}`}
+        note={`% of days, ${formatDate(detail.firstDate)} – ${formatDate(detail.lastDate)}`}
       >
         <ul className="flex h-32 items-stretch gap-1">
           {periods.map(({ period, pctDays }, i) => {
@@ -117,7 +117,7 @@ export function ActivityDialog({
         </ul>
       </CardPart>
 
-      <CardPart title="Moods" note="Share of entries with it. The mark shows your other entries.">
+      <CardPart title="Moods" note="White mark: your other entries">
         <ul className="space-y-2">
           {[...detail.moods].reverse().map(({ mood, pct, pctOthers }, i) => {
             const index = moodOrder.length - 1 - i;
@@ -153,7 +153,7 @@ export function ActivityDialog({
       </CardPart>
 
       {detail.companions.length > 0 && (
-        <CardPart title="Often goes with" note="More common on these days than on your other ones">
+        <CardPart title="Often goes with" note="More common on these days">
           <div className="flex flex-wrap gap-2">
             {detail.companions.map((c) => (
               <ActivityPill

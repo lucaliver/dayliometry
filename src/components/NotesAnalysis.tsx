@@ -173,7 +173,7 @@ export function NotesAnalysis({
         onSelect={setTabIndex}
       >
         <p className="mb-4 text-sm text-(--color-text-tertiary)">
-          Based on {active.entriesWithNotes} of {active.totalEntries} entries with a note.
+          {active.entriesWithNotes} of {active.totalEntries} entries have a note.
         </p>
 
         <WordCloud words={active.topWords} onSelect={searchFor} />
@@ -184,7 +184,7 @@ export function NotesAnalysis({
         )}
 
         {moodsWithWords.length > 0 && (
-          <CardPart title="Words by mood" note="Words that show up more than usual for each mood">
+          <CardPart title="Words by mood" note="More common than usual in each mood">
             <ul className="space-y-2.5">
               {moodsWithWords.map(({ mood, words }) => (
                 <li key={mood} className="flex items-start gap-3">
@@ -208,7 +208,7 @@ export function NotesAnalysis({
         )}
 
         {active.entriesWithNotes > 0 && (
-          <CardPart title="Note length by mood" note="Avg number of words per note">
+          <CardPart title="Note length by mood" note="Average words per note">
             <ul className="space-y-2">
               {lengthByMoodDesc.map(({ mood, avgWords }) => (
                 <li key={mood} className="flex items-center gap-2.5">

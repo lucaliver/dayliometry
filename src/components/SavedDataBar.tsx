@@ -5,11 +5,7 @@ export function SavedDataBar() {
   const isSaved = storageStatus === "saved";
 
   if (isSample) {
-    return (
-      <p className="px-1 text-sm text-(--color-text-secondary)">
-        This is made-up sample data. Use "New upload" to see your own.
-      </p>
-    );
+    return <p className="px-1 text-sm text-(--color-text-secondary)">Sample data, all made up.</p>;
   }
 
   return (
@@ -18,8 +14,8 @@ export function SavedDataBar() {
         {isSaved
           ? "Saved in this browser only."
           : storageStatus === "failed"
-            ? "This browser could not save your data. It may be too large, or storage may be blocked."
-            : "Not saved: refreshing the page clears your data."}
+            ? "Couldn't save your data in this browser."
+            : "Not saved. Closing the page clears your data."}
       </p>
       <button
         type="button"

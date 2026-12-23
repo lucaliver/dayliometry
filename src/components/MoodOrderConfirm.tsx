@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
 
 export function MoodOrderConfirm() {
   const { rawEntries, previousOrder, storageStatus, confirmMoodOrder } = useData();
-  const [remember, setRemember] = useState(storageStatus === "saved");
+  // On, unless it was turned off for the previous upload.
+  const [remember, setRemember] = useState(previousOrder === null || storageStatus !== "off");
   // Shown best to worst here. The rest of the app uses worst to best, so the order is reversed
   // on the way in and out.
   const [suggestion] = useState(() => suggestMoodOrder(rawEntries ?? [], previousOrder));
@@ -43,17 +44,13 @@ export function MoodOrderConfirm() {
         <h1 className="mb-2 text-center text-3xl font-extrabold tracking-tight">Your moods</h1>
         <p className="mb-6 text-center text-(--color-text-secondary)">
           {suggestion.isKnown ? (
-            <>
-              Are they in order, from best to worst? <br />
-              If not, use the arrows or drag them.
-            </>
+            <>Are they in order, best to worst?</>
           ) : (
             <>
               <strong className="text-(--color-text-primary)">
-                Put them in order, from best to worst.
+                Put them in order, best to worst.
               </strong>{" "}
-              Some are your own, so we can't guess their place, and every chart depends on it. Use
-              the arrows or drag them.
+              Every chart depends on it.
             </>
           )}
         </p>
@@ -122,7 +119,7 @@ export function MoodOrderConfirm() {
           <span>
             Remember my data in this browser
             <span className="block text-(--color-text-secondary)">
-              Skips the upload next time. Leave it off on a shared computer.
+              Turn it off on a shared computer.
             </span>
           </span>
         </label>

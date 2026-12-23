@@ -79,16 +79,16 @@ const TABS = [
   {
     label: "Same day",
     key: "sameDay",
-    note: "Average mood on days with the activity, compared with the other days of the same months.",
+    note: "Mood on days with it, compared with other days of the same months.",
   },
   {
     label: "Next day",
     key: "nextDay",
-    note: "Average mood on the day after the activity, only when you tracked both days.",
+    note: "Mood the day after, compared with other days of the same months.",
   },
 ] as const;
 
-export function ActivityMood({ links, moodOrder }: { links: ActivityLink[]; moodOrder: string[] }) {
+export function ActivityMood({ links }: { links: ActivityLink[] }) {
   const [tabIndex, setTabIndex] = useState(0);
   const { key, note } = TABS[tabIndex];
 
@@ -98,16 +98,14 @@ export function ActivityMood({ links, moodOrder }: { links: ActivityLink[]; mood
   const max = Math.max(...rows.map((r) => Math.abs(r.difference)));
 
   return (
-    <Card section="activityMood" subtitle="What goes with your better and worse days">
+    <Card section="activityMood" subtitle="Your better and worse days">
       <Tabs
         label="Day compared"
         tabs={TABS.map((t) => t.label)}
         selected={tabIndex}
         onSelect={setTabIndex}
       >
-        <p className="mb-5 text-sm text-(--color-text-secondary)">
-          {note} One mood up on your scale of {moodOrder.length} is +1.0.
-        </p>
+        <p className="mb-5 text-sm text-(--color-text-secondary)">{note} +1.0 is one mood up.</p>
         {rows.length > 0 ? (
           <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             <DifferenceList
@@ -125,13 +123,11 @@ export function ActivityMood({ links, moodOrder }: { links: ActivityLink[]; mood
           </div>
         ) : (
           <p className="text-(--color-text-secondary)">
-            No activity stands out yet. It takes at least {MIN_DAYS} days with it and {MIN_DAYS}{" "}
-            without, and a difference too large to be chance.
+            Nothing stands out yet. An activity needs at least {MIN_DAYS} days with it and{" "}
+            {MIN_DAYS} without.
           </p>
         )}
-        <p className="mt-4 text-sm text-(--color-text-tertiary)">
-          This shows what happens together, not what causes what.
-        </p>
+        <p className="mt-4 text-sm text-(--color-text-tertiary)">This doesn't prove a cause.</p>
       </Tabs>
     </Card>
   );

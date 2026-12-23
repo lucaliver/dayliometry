@@ -72,14 +72,14 @@ export function FileUpload() {
         const rows = await parseDaylioCsv(file);
         const entries = normalizeRows(rows);
         if (entries.length === 0) {
-          setError("No valid entries found in this file. Is it a Daylio CSV export?");
+          setError("No entries found. Is it a Daylio CSV?");
           return;
         }
         const remaining = MIN_VISIBLE_MS - (Date.now() - startedAt);
         if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
         onLoaded(entries);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not read that file.");
+        setError(e instanceof Error ? e.message : "Couldn't read this file.");
       } finally {
         setIsLoading(false);
       }
@@ -94,7 +94,7 @@ export function FileUpload() {
       if (!response.ok) throw new Error();
       await handleFile(new File([await response.blob()], "sample.csv"), loadSample);
     } catch {
-      setError("Could not load the sample data. Check your connection and try again.");
+      setError("Couldn't load the sample data. Check your connection.");
       setIsLoading(false);
     }
   }
@@ -162,9 +162,7 @@ export function FileUpload() {
         <div className="w-full max-w-md animate-fade-in-up text-center">
           <FaceRow />
           <Logo className="mb-2 text-4xl" />
-          <p className="mb-8 text-(--color-text-secondary)">
-            See your Daylio history from a different angle, entirely in your browser.
-          </p>
+          <p className="mb-8 text-(--color-text-secondary)">All your Daylio years, at a glance.</p>
 
           {isLoading ? (
             <div className="flex flex-col items-center gap-3 rounded-3xl bg-(--color-surface) p-10">
@@ -193,9 +191,7 @@ export function FileUpload() {
                     className="mx-auto mb-2 text-(--color-accent)"
                   />
                   <p className="font-semibold">
-                    {isDragging
-                      ? "Drop it anywhere on this page"
-                      : "Drop your Daylio CSV export here"}
+                    {isDragging ? "Drop it anywhere on this page" : "Drop your Daylio CSV here"}
                   </p>
                   <p className="mt-1 text-sm text-(--color-text-secondary)">
                     or tap to choose a file
@@ -240,7 +236,7 @@ export function FileUpload() {
               aria-haspopup="true"
               className="flex items-center gap-1 py-2 text-sm font-medium text-(--color-text-secondary) transition-colors active:text-(--color-text-primary)"
             >
-              Don't have the CSV file yet?
+              How do I get the CSV?
               <Icon
                 path={mdiChevronDown}
                 size={18}
@@ -275,8 +271,7 @@ export function FileUpload() {
       </div>
 
       <p className="mt-6 mb-2 w-full max-w-md text-center text-sm text-(--color-text-tertiary)">
-        No data collected. <br />
-        Everything runs locally in your browser. <br />
+        Your data stays in your browser. <br />
         Not affiliated with Daylio.
       </p>
     </div>
