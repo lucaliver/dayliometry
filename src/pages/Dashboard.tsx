@@ -19,8 +19,8 @@ import { SavedDataBar } from "../components/SavedDataBar";
 import { SectionNav } from "../components/SectionNav";
 import { SectionsMenu } from "../components/SectionsMenu";
 import { UploadIcon } from "../components/icons";
-
-const HIDDEN_SECTIONS_KEY = "daylytics:hiddenSections";
+import { Logo } from "../components/Logo";
+import { HIDDEN_SECTIONS_KEY } from "../lib/storage";
 
 function loadHiddenSections(): Set<string> {
   try {
@@ -134,10 +134,7 @@ export function Dashboard() {
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.875rem)" }}
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-2.5 sm:px-6">
-          <h1 className="text-2xl font-extrabold tracking-tight">
-            <span className="text-(--color-text-primary)">Day</span>
-            <span className="text-(--color-accent)">lytics</span>
-          </h1>
+          <Logo className="text-2xl" />
           <div className="flex items-center gap-2.5">
             <SectionsMenu
               sections={sections.map(({ id, label }) => ({ id, label }))}
@@ -185,7 +182,8 @@ export function Dashboard() {
       </div>
 
       <footer className="mx-auto w-full max-w-6xl px-4 pt-8 text-center text-sm text-(--color-text-tertiary) sm:px-6">
-        No data collected. Everything above runs locally in your browser.
+        No data collected. Everything above runs locally in your browser. Not affiliated with
+        Daylio.
       </footer>
     </div>
   );

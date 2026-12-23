@@ -75,9 +75,9 @@ Steps are in order. The name comes first because the logo, share card and demo d
 "Daylytics" is already taken. On 2026-12-23 "dayliometry" was free on `.com`, `.app`, npm and GitHub.
 
 - [x] **Choose the name: Dayliometry.** Decided on 2026-12-23.
-- [ ] **Rename everywhere:** page title, logo, share card, file names of saved images, README, `package.json`.
-- [ ] **Show "Not affiliated with Daylio" on the site**, not only in the README, since the new name contains "Daylio".
-- [ ] **Keep saved data working:** move the `daylytics:data` and `daylytics:hiddenSections` browser storage keys to the new name.
+- [x] **Rename everywhere:** page title, logo, share card, file names of saved images, README, `package.json`.
+- [x] **Show "Not affiliated with Daylio" on the site**, not only in the README, since the new name contains "Daylio".
+- [x] **Keep saved data working:** move the `daylytics:data` and `daylytics:hiddenSections` browser storage keys to the new name.
 - [ ] **Rename the GitHub repository** and update `PAGES_BASE` in `deploy.yml`, together with the release. The site address changes and GitHub Pages does not redirect the old one.
 
 ### 6.2 Restyle: foundations

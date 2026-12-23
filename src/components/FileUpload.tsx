@@ -3,6 +3,7 @@ import sampleCsvUrl from "../../sample-data/daylio_export_full.csv?url";
 import { parseDaylioCsv } from "../parser/csvParser";
 import { normalizeRows } from "../parser/normalizer";
 import { useData } from "../data/useData";
+import { Logo } from "./Logo";
 import { Spinner } from "./Spinner";
 import { ChevronDownIcon } from "./icons";
 
@@ -143,10 +144,7 @@ export function FileUpload() {
       )}
       <div className="flex w-full flex-1 items-center justify-center">
         <div className="w-full max-w-md animate-fade-in-up text-center">
-          <h1 className="mb-2 text-4xl font-extrabold tracking-tight">
-            <span className="text-(--color-text-primary)">Day</span>
-            <span className="text-(--color-accent)">lytics</span>
-          </h1>
+          <Logo className="mb-2 text-4xl" />
           <p className="mb-8 text-(--color-text-secondary)">
             See your Daylio history from a different angle, entirely in your
             browser.
@@ -254,7 +252,8 @@ export function FileUpload() {
 
       <p className="mb-2 w-full max-w-md rounded-2xl border border-(--color-border) bg-(--color-surface) px-4 py-3 text-center text-sm text-(--color-text-secondary)">
         No data collected. <br />
-        Everything runs locally in your browser
+        Everything runs locally in your browser. <br />
+        Not affiliated with Daylio.
       </p>
     </div>
   );

@@ -82,7 +82,7 @@ export function YearInReview({
     setStatus("saving");
     try {
       const blob = await renderToPng(svg);
-      downloadBlob(blob, `daylytics-${active.year ?? "all-time"}.png`);
+      downloadBlob(blob, `dayliometry-${active.year ?? "all-time"}.png`);
       setStatus("idle");
     } catch {
       setStatus("error");
@@ -95,7 +95,7 @@ export function YearInReview({
     setStatus("sharing");
     try {
       const blob = await renderToPng(svg);
-      const file = new File([blob], `daylytics-${active.year ?? "all-time"}.png`, { type: "image/png" });
+      const file = new File([blob], `dayliometry-${active.year ?? "all-time"}.png`, { type: "image/png" });
       try {
         await navigator.share({ files: [file] });
       } catch (err) {

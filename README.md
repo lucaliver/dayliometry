@@ -1,11 +1,11 @@
-# Daylytics
+# Dayliometry
 
 A local dashboard for [Daylio](https://daylio.net/) CSV exports, built to show mood and activity trends across multiple years instead of one year at a time. Not affiliated with Daylio.
 
 Runs entirely in the browser. No backend, no accounts, no data leaves your device. No export at hand? The upload screen can open it with sample data.
 
 <p align="center">
-  <img src=".github/demo.gif" alt="Daylytics demo" width="600">
+  <img src=".github/demo.gif" alt="Dayliometry demo" width="600">
 </p>
 
 ## Features

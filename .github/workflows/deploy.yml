@@ -28,7 +28,8 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          PAGES_BASE: /daylytics/
+          # Project sites are served from /<repository>/.
+          PAGES_BASE: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 import type { Entry } from "../types";
+import { DATA_KEY } from "./storage";
 
-const STORAGE_KEY = "daylytics:data";
 const VERSION = 1;
 
 export interface SavedData {
@@ -10,7 +10,7 @@ export interface SavedData {
 
 export function loadSavedData(): SavedData | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(DATA_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw);
     if (saved.version !== VERSION || !Array.isArray(saved.moodOrder)) throw new Error("Unreadable");
@@ -29,7 +29,7 @@ export function loadSavedData(): SavedData | null {
 /** Returns false when the browser refuses, usually because the data is too large. */
 export function saveData({ entries, moodOrder }: SavedData): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, entries, moodOrder }));
+    localStorage.setItem(DATA_KEY, JSON.stringify({ version: VERSION, entries, moodOrder }));
     return true;
   } catch {
     // A failed write keeps the previous value, which would come back on the next visit.
@@ -40,7 +40,7 @@ export function saveData({ entries, moodOrder }: SavedData): boolean {
 
 export function clearSavedData(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(DATA_KEY);
   } catch {
     // Storage is blocked, so nothing was saved.
   }

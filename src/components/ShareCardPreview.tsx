@@ -43,7 +43,7 @@ export function ShareCardPreview({
           Day
         </text>
         <text x={PAD + dayW} y={by} fontSize={fs} fontWeight={800} fill={C.accent}>
-          lytics
+          liometry
         </text>
       </g>,
     );
@@ -436,7 +436,7 @@ export function ShareCardPreview({
     const madeFs = 24;
     const madeWithText = "Made with ";
     const madeWithW = measureWidth(madeWithText, madeFs, 500);
-    const wordmarkW = measureWidth("Daylytics", madeFs, 800);
+    const wordmarkW = measureWidth("Dayliometry", madeFs, 800);
     const startX = CX - (madeWithW + wordmarkW) / 2;
     const by = baseline(y, madeFs);
     nodes.push(
@@ -445,7 +445,7 @@ export function ShareCardPreview({
           {madeWithText}
         </text>
         <text x={startX + madeWithW} y={by} fontSize={madeFs} fontWeight={800} fill={C.textSecondary}>
-          Daylytics
+          Dayliometry
         </text>
       </g>,
     );
