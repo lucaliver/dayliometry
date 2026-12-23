@@ -35,7 +35,6 @@ export function SectionsMenu({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-haspopup="true"
         aria-label="Sections"
         className="flex items-center gap-1.5 rounded-full border border-(--color-border) px-3.5 py-2 text-sm text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
       >
@@ -45,7 +44,7 @@ export function SectionsMenu({
 
       {open && (
         <div
-          role="menu"
+          role="group"
           aria-label="Toggle visible sections"
           className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-60 rounded-2xl border border-(--color-border) bg-(--color-surface) p-2 shadow-xl"
         >

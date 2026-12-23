@@ -13,6 +13,7 @@ import type { ScaleActivityLink, ScaleStat } from "../types";
 import { Card } from "./Card";
 import { MoodFace } from "./MoodFace";
 import { ShowMoreButton } from "./ShowMoreButton";
+import { Tabs } from "./Tabs";
 import { moodColor } from "../lib/color";
 import { formatDate, formatMonthShort } from "../lib/format";
 
@@ -337,39 +338,26 @@ export function Scales({ scales, moodOrder }: { scales: ScaleStat[]; moodOrder: 
   if (scales.length === 0) return null;
 
   const active = scales[Math.min(tabIndex, scales.length - 1)];
+  // Keyed so switching scale remounts instead of animating between unrelated values.
+  const panel = <ScalePanel key={active.name} scale={active} moodOrder={moodOrder} />;
 
   return (
     <Card
       title="Scales"
       subtitle="Your scales and how their value correlates to moods and activities"
     >
-      {scales.length > 1 && (
-        <div
-          role="tablist"
-          aria-label="Scale"
-          className="thin-scrollbar mb-4 flex gap-1.5 overflow-x-auto pb-1"
+      {scales.length > 1 ? (
+        <Tabs
+          label="Scale"
+          tabs={scales.map((scale) => scale.name)}
+          selected={tabIndex}
+          onSelect={setTabIndex}
         >
-          {scales.map((scale, i) => (
-            <button
-              key={scale.name}
-              type="button"
-              role="tab"
-              aria-selected={i === tabIndex}
-              onClick={() => setTabIndex(i)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                i === tabIndex
-                  ? "bg-(--color-accent) text-black"
-                  : "bg-(--color-surface-2) text-(--color-text-secondary) active:bg-(--color-border)"
-              }`}
-            >
-              {scale.name}
-            </button>
-          ))}
-        </div>
+          {panel}
+        </Tabs>
+      ) : (
+        panel
       )}
-
-      {/* Keyed so switching scale remounts instead of animating between unrelated values. */}
-      <ScalePanel key={active.name} scale={active} moodOrder={moodOrder} />
     </Card>
   );
 }

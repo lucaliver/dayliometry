@@ -204,5 +204,5 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
     findMoodRollercoaster(entries, moodOrder),
   ].filter((a): a is Achievement => a !== null);
 
-  return [originStory, ...conditional.slice(0, 6), ...(completionist ? [completionist] : [])];
+  return [originStory, ...conditional, ...(completionist ? [completionist] : [])];
 }

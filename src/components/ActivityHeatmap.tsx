@@ -15,14 +15,17 @@ const SORTERS: Record<SortMode, (a: ActivityYearStat, b: ActivityYearStat) => nu
   alphabetical: (a, b) => a.activity.localeCompare(b.activity),
 };
 
-const HEATMAP_LOW: [number, number, number] = [229, 72, 77]; // --color-negative
-const HEATMAP_HIGH: [number, number, number] = [52, 196, 113]; // --color-accent
+const HEATMAP_LOW = [35, 56, 46];
+const HEATMAP_HIGH = [52, 196, 113]; // --color-accent
 
 function cellStyle(pct: number): { background: string; color: string } {
   if (pct <= 0) return { background: "transparent", color: "var(--color-text-tertiary)" };
   const t = Math.min(pct, 100) / 100;
   const [r, g, b] = HEATMAP_LOW.map((c, i) => Math.round(c + (HEATMAP_HIGH[i] - c) * t));
-  return { background: `rgb(${r}, ${g}, ${b})`, color: "#0d1410" };
+  return {
+    background: `rgb(${r}, ${g}, ${b})`,
+    color: t < 0.53 ? "var(--color-text-primary)" : "#000",
+  };
 }
 
 export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {

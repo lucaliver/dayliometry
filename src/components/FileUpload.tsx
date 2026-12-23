@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import sampleCsvUrl from "../../sample-data/daylio_export_full.csv?url";
 import { parseDaylioCsv } from "../parser/csvParser";
 import { normalizeRows } from "../parser/normalizer";
 import { useData } from "../data/useData";
@@ -10,7 +11,7 @@ function AppLabel({ children }: { children: string }) {
 }
 
 export function FileUpload() {
-  const { loadEntries } = useData();
+  const { loadEntries, loadSample } = useData();
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,7 +45,7 @@ export function FileUpload() {
     };
   }, [showHelp]);
 
-  const handleFile = useCallback(async function handleFile(file: File) {
+  const handleFile = useCallback(async function handleFile(file: File, onLoaded = loadEntries) {
     setError(null);
     setIsOpening(false);
     setIsLoading(true);
@@ -61,13 +62,25 @@ export function FileUpload() {
       }
       const remaining = MIN_VISIBLE_MS - (Date.now() - startedAt);
       if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
-      loadEntries(entries);
+      onLoaded(entries);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not read that file.");
     } finally {
       setIsLoading(false);
     }
   }, [loadEntries]);
+
+  async function handleSample() {
+    setIsLoading(true);
+    try {
+      const response = await fetch(sampleCsvUrl);
+      if (!response.ok) throw new Error();
+      await handleFile(new File([await response.blob()], "sample.csv"), loadSample);
+    } catch {
+      setError("Could not load the sample data. Check your connection and try again.");
+      setIsLoading(false);
+    }
+  }
 
   // The whole window accepts drops. Without preventDefault everywhere, a near miss makes the
   // browser open the file.
@@ -180,6 +193,16 @@ export function FileUpload() {
                 }}
               />
             </label>
+          )}
+
+          {!isLoading && (
+            <button
+              type="button"
+              onClick={() => void handleSample()}
+              className="mt-4 w-full rounded-full border border-(--color-border) py-3 text-sm font-medium transition-colors hover:bg-(--color-surface) active:bg-(--color-surface-2)"
+            >
+              Try it with sample data
+            </button>
           )}
 
           {error && (

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { DashboardData, Entry } from "../types";
-import { applyMoodOrder } from "../parser/moodInference";
+import { applyMoodOrder, inferMoodOrder } from "../parser/moodInference";
 import { getHistoryHeader } from "../analytics/historyHeader";
 import { getMonthlyMood, getYearlyReferences } from "../analytics/monthlyMood";
 import { getYearOverYear } from "../analytics/yearOverYear";
@@ -13,11 +13,17 @@ import { getNotesAnalysis } from "../analytics/notes";
 import { buildNoteSearchIndex } from "../analytics/noteSearch";
 import { getYearInReview } from "../analytics/yearInReview";
 import { getInsights } from "../analytics/insights";
+import { clearSavedData, loadSavedData, saveData } from "../lib/savedData";
 import { DataContext, type DataContextValue } from "./context";
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [rawEntries, setRawEntries] = useState<Entry[] | null>(null);
-  const [moodOrder, setMoodOrder] = useState<string[] | null>(null);
+  const [saved] = useState(loadSavedData);
+  const [rawEntries, setRawEntries] = useState<Entry[] | null>(saved?.entries ?? null);
+  const [moodOrder, setMoodOrder] = useState<string[] | null>(saved?.moodOrder ?? null);
+  const [isSample, setIsSample] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<DataContextValue["storageStatus"]>(
+    saved ? "saved" : "off",
+  );
 
   const distinctMoods = useMemo(
     () => (rawEntries ? Array.from(new Set(rawEntries.map((e) => e.mood))) : []),
@@ -52,16 +58,41 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
   }, [rawEntries, moodOrder]);
 
+  function store(entries: Entry[], order: string[]) {
+    setStorageStatus(saveData({ entries, moodOrder: order }) ? "saved" : "failed");
+  }
+
+  function forgetSavedData() {
+    clearSavedData();
+    setStorageStatus("off");
+  }
+
   const value: DataContextValue = {
     rawEntries,
     distinctMoods,
     moodOrder,
     dashboardData,
+    isSample,
     loadEntries: (entries) => {
       setRawEntries(entries);
       setMoodOrder(null);
+      setIsSample(false);
     },
-    confirmMoodOrder: (order) => setMoodOrder(order),
+    loadSample: (entries) => {
+      setRawEntries(entries);
+      setMoodOrder(inferMoodOrder(entries));
+      setIsSample(true);
+    },
+    storageStatus,
+    confirmMoodOrder: (order, remember) => {
+      setMoodOrder(order);
+      if (remember && rawEntries) store(rawEntries, order);
+      else forgetSavedData();
+    },
+    saveInBrowser: () => {
+      if (rawEntries && moodOrder) store(rawEntries, moodOrder);
+    },
+    forgetSavedData,
     reset: () => {
       setRawEntries(null);
       setMoodOrder(null);

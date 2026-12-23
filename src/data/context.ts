@@ -6,8 +6,13 @@ export interface DataContextValue {
   distinctMoods: string[];
   moodOrder: string[] | null;
   dashboardData: DashboardData | null;
+  isSample: boolean;
   loadEntries: (entries: Entry[]) => void;
-  confirmMoodOrder: (order: string[]) => void;
+  loadSample: (entries: Entry[]) => void;
+  storageStatus: "off" | "saved" | "failed";
+  confirmMoodOrder: (order: string[], remember: boolean) => void;
+  saveInBrowser: () => void;
+  forgetSavedData: () => void;
   reset: () => void;
 }
 

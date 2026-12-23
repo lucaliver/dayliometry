@@ -32,6 +32,13 @@ body {
   color: var(--color-bg);
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
@@ -62,6 +69,9 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
   .animate-fade-in-up {
     animation: fade-in-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
   }

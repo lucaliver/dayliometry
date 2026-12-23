@@ -2,8 +2,7 @@ import { useState } from "react";
 import type { ActivityYearStat } from "../types";
 import { Card } from "./Card";
 import { Sparkline } from "./Sparkline";
-
-type TabId = "rising" | "falling" | "consistent";
+import { Tabs } from "./Tabs";
 
 function ActivityList({ items, color }: { items: ActivityYearStat[]; color: string }) {
   if (items.length === 0) {
@@ -32,7 +31,7 @@ function ActivityList({ items, color }: { items: ActivityYearStat[]; color: stri
 }
 
 export function ActivityChanges({ stats }: { stats: ActivityYearStat[] }) {
-  const [tab, setTab] = useState<TabId>("rising");
+  const [tabIndex, setTabIndex] = useState(0);
 
   const eligible = stats.filter((a) => a.byYear.length > 1);
   const risers = [...eligible].sort((a, b) => b.trend - a.trend).slice(0, 5);
@@ -41,37 +40,26 @@ export function ActivityChanges({ stats }: { stats: ActivityYearStat[] }) {
     .sort((a, b) => Math.abs(a.trend) - Math.abs(b.trend))
     .slice(0, 5);
 
-  const tabs: { id: TabId; label: string; items: ActivityYearStat[]; color: string }[] = [
-    { id: "rising", label: "Rising", items: risers, color: "var(--color-accent)" },
-    { id: "falling", label: "Falling", items: fallers, color: "var(--color-negative)" },
-    { id: "consistent", label: "Most consistent", items: stable, color: "var(--color-text-secondary)" },
+  const tabs: { label: string; items: ActivityYearStat[]; color: string }[] = [
+    { label: "Rising", items: risers, color: "var(--color-accent)" },
+    { label: "Falling", items: fallers, color: "var(--color-negative)" },
+    { label: "Most consistent", items: stable, color: "var(--color-text-secondary)" },
   ];
-  const active = tabs.find((t) => t.id === tab)!;
+  const active = tabs[tabIndex];
 
   return (
     <Card
       title="Activity changes"
       subtitle="Biggest movers by % of tracked days, first year vs. last year"
     >
-      <div role="tablist" aria-label="Activity change category" className="mb-4 flex gap-1.5">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={t.id === tab}
-            onClick={() => setTab(t.id)}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              t.id === tab
-                ? "bg-(--color-accent) text-black"
-                : "bg-(--color-surface-2) text-(--color-text-secondary) active:bg-(--color-border)"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <ActivityList items={active.items} color={active.color} />
+      <Tabs
+        label="Activity change category"
+        tabs={tabs.map((t) => t.label)}
+        selected={tabIndex}
+        onSelect={setTabIndex}
+      >
+        <ActivityList items={active.items} color={active.color} />
+      </Tabs>
     </Card>
   );
 }

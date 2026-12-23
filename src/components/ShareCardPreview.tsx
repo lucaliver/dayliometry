@@ -258,30 +258,38 @@ export function ShareCardPreview({
     const domainMax = Math.max(1, moodOrder.length - 1);
     const values = data.monthlySparkline;
     const stepX = CONTENT_W / (values.length - 1);
-    const points = values.map((v, i): [number, number] => {
-      const px = PAD + i * stepX;
-      const clamped = Math.min(domainMax, Math.max(0, v));
-      const py = chartTop + chartH - (clamped / domainMax) * chartH;
-      return [px, py];
+    const bottom = chartTop + chartH;
+    const segments: [number, number][][] = [[]];
+    values.forEach((v, i) => {
+      if (v === null) segments.push([]);
+      else segments[segments.length - 1].push([PAD + i * stepX, bottom - (v / domainMax) * chartH]);
     });
-    const linePath = points
-      .map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
-      .join(" ");
-    const last = points[points.length - 1];
-    const first = points[0];
-    const areaPath = `${linePath} L ${last[0].toFixed(1)} ${chartTop + chartH} L ${first[0].toFixed(1)} ${chartTop + chartH} Z`;
 
     nodes.push(
       <g key="sparkline">
-        <path d={areaPath} fill="url(#sparkFill)" stroke="none" />
-        <path
-          d={linePath}
-          fill="none"
-          stroke={C.accent}
-          strokeWidth={5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {segments
+          .filter((points) => points.length > 0)
+          .map((points) => {
+            const [firstX, firstY] = points[0];
+            const lastX = points[points.length - 1][0];
+            if (points.length === 1) {
+              return <circle key={firstX} cx={firstX} cy={firstY} r={6} fill={C.accent} />;
+            }
+            const line = `M ${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L ")}`;
+            return (
+              <g key={firstX}>
+                <path d={`${line} L ${lastX} ${bottom} L ${firstX} ${bottom} Z`} fill="url(#sparkFill)" />
+                <path
+                  d={line}
+                  fill="none"
+                  stroke={C.accent}
+                  strokeWidth={5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            );
+          })}
       </g>,
     );
     y += chartH + 44;

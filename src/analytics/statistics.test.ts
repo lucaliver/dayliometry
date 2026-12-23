@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { ScoredEntry } from "../types";
 import { getActivityStats } from "./activityStats";
+import { getCommonWords } from "./commonWords";
 import { getMonthlyMood } from "./monthlyMood";
 import { getScaleStats } from "./scales";
 import { getYearInReview } from "./yearInReview";
@@ -130,4 +131,17 @@ test("shows no change when the two years share no tracked period", () => {
 
   const skippedYear = getYearOverYear([entry("2023-01-01", 2), entry("2025-01-01", 3)]);
   expect(skippedYear[1].avgMoodDeltaPct).toBeNull();
+});
+
+test("ignores common words only in the languages the notes use", () => {
+  const english = getCommonWords([["the", "war", "was", "on", "the", "news"]]);
+  expect(english.has("the")).toBe(true);
+  expect(english.has("war")).toBe(false);
+
+  const mixed = getCommonWords([
+    ["una", "giornata", "con", "gli", "amici"],
+    ["the", "best", "day", "with", "friends"],
+  ]);
+  expect(["gli", "with"].every((w) => mixed.has(w))).toBe(true);
+  expect(mixed.has("amici")).toBe(false);
 });

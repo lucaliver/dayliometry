@@ -178,7 +178,7 @@ export interface YearInReviewData {
   moodPercentages: Record<string, number>;
   topActivities: { activity: string; pctDays: number }[];
   bestDay: { date: Date; moodValue: number } | null;
-  monthlySparkline: number[];
+  monthlySparkline: (number | null)[]; // null = no entries that month
 }
 
 export interface ScaleLevelStat {

@@ -1,6 +1,6 @@
 import type { ScoredEntry, YearInReviewData } from "../types";
 import { groupBy, mean } from "../lib/collections";
-import { monthKey, MS_PER_DAY } from "../lib/date";
+import { monthKey, monthRange, MS_PER_DAY } from "../lib/date";
 import { getComparablePeriods, moodPctDelta } from "./yearComparison";
 
 const TOP_ACTIVITIES = 4;
@@ -60,9 +60,13 @@ function summarize(
   }
 
   const byMonth = groupBy(scopeEntries, (e) => monthKey(e.date));
-  const monthlySparkline = Array.from(byMonth.keys())
-    .sort()
-    .map((key) => mean(byMonth.get(key)!.map((e) => e.moodValue)));
+  const monthlySparkline = monthRange(
+    scopeEntries[0].date,
+    scopeEntries[scopeEntries.length - 1].date,
+  ).map((month) => {
+    const logged = byMonth.get(month);
+    return logged ? mean(logged.map((e) => e.moodValue)) : null;
+  });
 
   return {
     label,

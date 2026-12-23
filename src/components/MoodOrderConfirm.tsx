@@ -5,7 +5,8 @@ import { MoodFace } from "./MoodFace";
 import { ChevronDownIcon, ChevronUpIcon, GripIcon } from "./icons";
 
 export function MoodOrderConfirm() {
-  const { rawEntries, confirmMoodOrder } = useData();
+  const { rawEntries, storageStatus, confirmMoodOrder } = useData();
+  const [remember, setRemember] = useState(storageStatus === "saved");
   // Shown best to worst here. The rest of the app uses worst to best, so the order is reversed
   // on the way in and out.
   const [order, setOrder] = useState<string[]>(() =>
@@ -88,8 +89,23 @@ export function MoodOrderConfirm() {
           ))}
         </ul>
 
+        <label className="mb-6 flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-(--color-accent)"
+          />
+          <span>
+            Remember my data in this browser
+            <span className="block text-(--color-text-secondary)">
+              Skips the upload next time. Leave it off on a shared computer.
+            </span>
+          </span>
+        </label>
+
         <button
-          onClick={() => confirmMoodOrder([...order].reverse())}
+          onClick={() => confirmMoodOrder([...order].reverse(), remember)}
           className="w-full rounded-full bg-(--color-accent) py-3.5 font-medium text-black transition-transform active:scale-[0.98] active:opacity-90"
         >
           Confirm

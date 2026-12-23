@@ -4,6 +4,7 @@ import { Card } from "./Card";
 import { ShareCardPreview } from "./ShareCardPreview";
 import { DownloadIcon, ShareIcon } from "./icons";
 import { Spinner } from "./Spinner";
+import { Tabs } from "./Tabs";
 
 const EXPORT_W = 1080;
 const EXPORT_H = 1920;
@@ -112,69 +113,53 @@ export function YearInReview({
 
   return (
     <Card title="Share" subtitle="A vertical card for Instagram, Reddit, wherever.">
-      <div
-        role="tablist"
-        aria-label="Share scope"
-        className="thin-scrollbar mb-4 flex gap-1.5 overflow-x-auto pb-1"
+      <Tabs
+        label="Share scope"
+        tabs={scopes.map((s) => s.label)}
+        selected={tabIndex}
+        onSelect={(i) => {
+          setTabIndex(i);
+          setStatus("idle");
+        }}
       >
-        {scopes.map((s, i) => (
-          <button
-            key={s.label}
-            type="button"
-            role="tab"
-            aria-selected={i === tabIndex}
-            onClick={() => {
-              setTabIndex(i);
-              setStatus("idle");
-            }}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              i === tabIndex
-                ? "bg-(--color-accent) text-black"
-                : "bg-(--color-surface-2) text-(--color-text-secondary) active:bg-(--color-border)"
-            }`}
+        <div className="mx-auto w-full max-w-[280px]">
+          <div
+            ref={previewRef}
+            className="overflow-hidden rounded-2xl border border-(--color-border)"
+            style={{ aspectRatio: "9 / 16" }}
           >
-            {s.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mx-auto w-full max-w-[280px]">
-        <div
-          ref={previewRef}
-          className="overflow-hidden rounded-2xl border border-(--color-border)"
-          style={{ aspectRatio: "9 / 16" }}
-        >
-          <ShareCardPreview data={active} moodOrder={moodOrder} />
+            <ShareCardPreview data={active} moodOrder={moodOrder} />
+          </div>
         </div>
-      </div>
 
-      <div className="mt-5 flex gap-3">
-        <button
-          onClick={() => void handleSave()}
-          disabled={status !== "idle"}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-(--color-accent) py-3.5 text-sm font-semibold text-black transition-transform active:scale-[0.98] active:opacity-90 disabled:opacity-60"
-        >
-          {status === "saving" ? <Spinner size={18} /> : <DownloadIcon size={17} />}
-          Save
-        </button>
-
-        {canFileShare && (
+        <div className="mt-5 flex gap-3">
           <button
-            onClick={() => void handleShare()}
+            onClick={() => void handleSave()}
             disabled={status !== "idle"}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full border border-(--color-border) bg-(--color-surface-2) py-3.5 text-sm font-semibold text-(--color-text-primary) transition-transform active:scale-[0.98] active:bg-(--color-border) disabled:opacity-60"
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-(--color-accent) py-3.5 text-sm font-semibold text-black transition-transform active:scale-[0.98] active:opacity-90 disabled:opacity-60"
           >
-            {status === "sharing" ? <Spinner size={18} /> : <ShareIcon size={17} />}
-            Share
+            {status === "saving" ? <Spinner size={18} /> : <DownloadIcon size={17} />}
+            Save
           </button>
-        )}
-      </div>
 
-      {status === "error" && (
-        <p className="mt-3 text-center text-sm" style={{ color: "var(--color-negative)" }}>
-          Couldn't create the image on this browser. Try again, or screenshot the preview above.
-        </p>
-      )}
+          {canFileShare && (
+            <button
+              onClick={() => void handleShare()}
+              disabled={status !== "idle"}
+              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-(--color-border) bg-(--color-surface-2) py-3.5 text-sm font-semibold text-(--color-text-primary) transition-transform active:scale-[0.98] active:bg-(--color-border) disabled:opacity-60"
+            >
+              {status === "sharing" ? <Spinner size={18} /> : <ShareIcon size={17} />}
+              Share
+            </button>
+          )}
+        </div>
+
+        {status === "error" && (
+          <p className="mt-3 text-center text-sm" style={{ color: "var(--color-negative)" }}>
+            Couldn't create the image on this browser. Try again, or screenshot the preview above.
+          </p>
+        )}
+      </Tabs>
     </Card>
   );
 }

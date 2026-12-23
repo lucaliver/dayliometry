@@ -31,13 +31,14 @@ No visible changes, done before new features build on this code.
 
 ## Phase 4: User experience
 
-- [ ] **Keep data across refreshes:** opt-in local storage, with a clear-data button. Needs the error boundary, so bad saved data cannot lock the user out.
-- [ ] **Show empty months as gaps in the share card chart too.** `monthlySparkline` in `src/analytics/yearInReview.ts` still skips them.
-- [ ] **Let every earned achievement show.** `getAchievements` keeps only the first six of eight, so War and Peace and Mood Rollercoaster never appear for long histories.
-- [ ] **Add in-page navigation:** the dashboard is over 6,000 px tall.
-- [ ] **Fix ARIA patterns** alongside the navigation: tabs have no tab panels, and the sections menu uses `role="menu"` around checkboxes.
-- [ ] **Filter common words out of the word cloud** ("the", "with", "that"), in more than one language.
-- [ ] **Replace the red-to-green heatmap scale:** red reads as "bad" when it only means "infrequent".
+- [x] **Keep data across refreshes:** opt-in local storage, with a clear-data button. Needs the error boundary, so bad saved data cannot lock the user out.
+- [x] **Show empty months as gaps in the share card chart too.** `monthlySparkline` in `src/analytics/yearInReview.ts` still skips them.
+- [x] **Let every earned achievement show.** `getAchievements` keeps only the first six of eight, so War and Peace and Mood Rollercoaster never appear for long histories.
+- [x] **Add in-page navigation:** the dashboard is over 6,000 px tall.
+- [x] **Fix ARIA patterns** alongside the navigation: tabs have no tab panels, and the sections menu uses `role="menu"` around checkboxes.
+- [x] **Filter common words out of the word cloud** ("the", "with", "that"), in more than one language.
+- [x] **Replace the red-to-green heatmap scale:** red reads as "bad" when it only means "infrequent".
+- [x] **Add a "Try it with sample data" button** on the upload screen.
 
 ## Phase 5: Upgrades and performance
 

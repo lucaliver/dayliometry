@@ -15,6 +15,8 @@ import { KeyInsights } from "../components/KeyInsights";
 import { Card } from "../components/Card";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Reveal } from "../components/Reveal";
+import { SavedDataBar } from "../components/SavedDataBar";
+import { SectionNav } from "../components/SectionNav";
 import { SectionsMenu } from "../components/SectionsMenu";
 import { UploadIcon } from "../components/icons";
 
@@ -128,50 +130,56 @@ export function Dashboard() {
   return (
     <div className="flex min-h-dvh flex-col pb-10">
       <header
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-(--color-border) bg-(--color-bg)/90 px-4 py-3.5 backdrop-blur sm:px-6"
+        className="sticky top-0 z-30 border-b border-(--color-border) bg-(--color-bg)/90 backdrop-blur"
         style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.875rem)" }}
       >
-        <h1 className="text-2xl font-extrabold tracking-tight">
-          <span className="text-(--color-text-primary)">Day</span>
-          <span className="text-(--color-accent)">lytics</span>
-        </h1>
-        <div className="flex items-center gap-2.5">
-          <SectionsMenu
-            sections={sections.map(({ id, label }) => ({ id, label }))}
-            hidden={hidden}
-            onToggle={toggleSection}
-          />
-          <button
-            onClick={reset}
-            aria-label="New upload"
-            className="flex items-center gap-1.5 rounded-full border border-(--color-border) px-3.5 py-2 text-sm text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
-          >
-            <UploadIcon size={16} />
-            <span className="hidden sm:inline">New upload</span>
-          </button>
+        <div className="flex items-center justify-between gap-2 px-4 pb-2.5 sm:px-6">
+          <h1 className="text-2xl font-extrabold tracking-tight">
+            <span className="text-(--color-text-primary)">Day</span>
+            <span className="text-(--color-accent)">lytics</span>
+          </h1>
+          <div className="flex items-center gap-2.5">
+            <SectionsMenu
+              sections={sections.map(({ id, label }) => ({ id, label }))}
+              hidden={hidden}
+              onToggle={toggleSection}
+            />
+            <button
+              onClick={reset}
+              aria-label="New upload"
+              className="flex items-center gap-1.5 rounded-full border border-(--color-border) px-3.5 py-2 text-sm text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
+            >
+              <UploadIcon size={16} />
+              <span className="hidden sm:inline">New upload</span>
+            </button>
+          </div>
         </div>
+        {visibleSections.length > 1 && <SectionNav sections={visibleSections} />}
       </header>
 
       <div className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 pt-4 sm:space-y-5 sm:px-6 sm:pt-6">
+        <SavedDataBar />
         {visibleSections.length === 0 ? (
           <p className="py-16 text-center text-sm text-(--color-text-secondary)">
             All sections are hidden. Use "Sections" above to bring some back.
           </p>
         ) : (
           visibleSections.map((section, i) => (
-            <Reveal key={section.id} index={i}>
-              <ErrorBoundary
-                fallback={
-                  <Card title={section.label}>
-                    <p className="text-sm text-(--color-text-secondary)">
-                      This section could not be shown. The others are not affected.
-                    </p>
-                  </Card>
-                }
-              >
-                {section.node}
-              </ErrorBoundary>
-            </Reveal>
+            <div key={section.id} id={section.id} className="scroll-mt-32">
+              <Reveal index={i}>
+                <ErrorBoundary
+                  fallback={
+                    <Card title={section.label}>
+                      <p className="text-sm text-(--color-text-secondary)">
+                        This section could not be shown. The others are not affected.
+                      </p>
+                    </Card>
+                  }
+                >
+                  {section.node}
+                </ErrorBoundary>
+              </Reveal>
+            </div>
           ))
         )}
       </div>

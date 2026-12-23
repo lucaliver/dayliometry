@@ -1,4 +1,5 @@
 import type { NotesAnalysisScope, ScoredEntry, WordFrequency } from "../types";
+import { getCommonWords } from "./commonWords";
 
 const MAX_TOP_WORDS = 60;
 const MAX_WORDS_PER_MOOD = 4;
@@ -7,11 +8,11 @@ const MIN_MOOD_WORD_COUNT = 5;
 /** Two-letter words are mostly grammar. Search still finds them. */
 const MIN_DISPLAY_WORD_LENGTH = 3;
 
-function countWords(entries: ScoredEntry[]): Map<string, number> {
+function countWords(entries: ScoredEntry[], ignored: Set<string>): Map<string, number> {
   const counts = new Map<string, number>();
   for (const e of entries) {
     for (const w of e.noteWords) {
-      if (w.length >= MIN_DISPLAY_WORD_LENGTH) counts.set(w, (counts.get(w) ?? 0) + 1);
+      if (w.length >= MIN_DISPLAY_WORD_LENGTH && !ignored.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
     }
   }
   return counts;
@@ -28,8 +29,9 @@ function analyzeScope(
   entries: ScoredEntry[],
   label: string,
   moodOrder: string[],
+  commonWords: Set<string>,
 ): NotesAnalysisScope {
-  const overallCounts = countWords(entries);
+  const overallCounts = countWords(entries, commonWords);
   const totalWordsOverall = entries.reduce((a, e) => a + e.noteWords.length, 0);
 
   const wordsByMood: NotesAnalysisScope["wordsByMood"] = [];
@@ -37,7 +39,7 @@ function analyzeScope(
 
   for (const mood of moodOrder) {
     const moodEntries = entries.filter((e) => e.mood === mood);
-    const moodCounts = countWords(moodEntries);
+    const moodCounts = countWords(moodEntries, commonWords);
     const totalWordsInMood = moodEntries.reduce((a, e) => a + e.noteWords.length, 0);
 
     // Lift: how much more often a word appears in this mood than overall.
@@ -76,13 +78,15 @@ export function getNotesAnalysis(
   const years = Array.from(new Set(entries.map((e) => e.date.getFullYear()))).sort(
     (a, b) => a - b,
   );
+  const commonWords = getCommonWords(entries.map((e) => e.noteWords));
   const scopes = years.map((year) =>
     analyzeScope(
       entries.filter((e) => e.date.getFullYear() === year),
       String(year),
       moodOrder,
+      commonWords,
     ),
   );
-  scopes.push(analyzeScope(entries, "All time", moodOrder));
+  scopes.push(analyzeScope(entries, "All time", moodOrder, commonWords));
   return scopes;
 }
