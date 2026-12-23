@@ -1,8 +1,6 @@
 import type { ActivityYearStat, YearOverYearRow } from "../types";
 
-/** Daylio counts moods from 1, not 0 — a 5-mood scale reads "4.42/5", never
- * "3.42/4" — so displayed (as opposed to internally stored) mood values
- * always add 1 back on. */
+/** Moods are stored from 0 but Daylio counts them from 1. */
 function formatMood(value: number, moodOrder: string[]): string {
   return (value + 1).toFixed(2) + `/${moodOrder.length}`;
 }
@@ -27,8 +25,6 @@ function formatOrdinalDate(date: Date): string {
   return `${ordinal(date.getDate())} ${month} ${date.getFullYear()}`;
 }
 
-/** The next occurrence of the tracking-start month/day, however many years
- * out that lands. */
 function getAnniversaryInsight(startDate: Date): string {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -42,9 +38,6 @@ function getAnniversaryInsight(startDate: Date): string {
   return `On ${formatOrdinalDate(next)}, it'll be your ${ordinal(years)} Daylio anniversary!`;
 }
 
-/** Deterministic, text-based observations. No AI/LLM involved (Plan.md Part
- * A §3) — every line here is derived directly from the already-computed
- * year-over-year and activity stats. */
 export function getInsights(
   yearOverYear: YearOverYearRow[],
   activityStats: ActivityYearStat[],
@@ -62,8 +55,7 @@ export function getInsights(
     );
   }
 
-  // Comparing entry counts is only fair between two full years — a year
-  // still in progress will always look "down" against a completed one.
+  // A year in progress always looks "down" against a complete one.
   let biggestEntryChange: YearOverYearRow | null = null;
   for (let i = 0; i < yearOverYear.length; i++) {
     const row = yearOverYear[i];
@@ -75,9 +67,7 @@ export function getInsights(
     }
   }
   if (biggestEntryChange) {
-    // Round before signing so a tiny negative (e.g. -0.3%) can't print the
-    // confusing "-0%" — see the analogous fix in YearOverYear.tsx. A round
-    // of exactly zero isn't an interesting "biggest change" to report.
+    // Rounded before the sign is picked, to avoid "-0%".
     const rounded = Math.round(biggestEntryChange.entryCountDeltaPct!);
     if (rounded !== 0) {
       const sign = rounded > 0 ? "+" : "-";

@@ -6,12 +6,8 @@ import { ChevronDownIcon, ChevronUpIcon, GripIcon } from "./icons";
 
 export function MoodOrderConfirm() {
   const { rawEntries, confirmMoodOrder } = useData();
-  // Shown to the user best -> worst (top to bottom), which reads more
-  // naturally for a "confirm your scale" screen. `inferMoodOrder` and
-  // `confirmMoodOrder` both deal in worst -> best (Plan.md/TECH_DOC's
-  // "mood order is worst -> best everywhere" rule), so this component
-  // reverses on the way in and again on the way out — the inversion never
-  // leaks past this screen.
+  // Shown best to worst here. The rest of the app uses worst to best, so the order is reversed
+  // on the way in and out.
   const [order, setOrder] = useState<string[]>(() =>
     rawEntries ? [...inferMoodOrder(rawEntries)].reverse() : [],
   );
@@ -28,9 +24,7 @@ export function MoodOrderConfirm() {
     setDragIndex(targetIndex);
   }
 
-  // Native HTML5 drag-and-drop (used above on desktop) has no touch
-  // equivalent, so these buttons are the only way to reorder on mobile —
-  // and a fully keyboard/screen-reader-accessible way on any device.
+  // HTML5 drag and drop does not work on touch screens or from the keyboard.
   function moveBy(index: number, direction: -1 | 1) {
     const target = index + direction;
     if (target < 0 || target >= order.length) return;

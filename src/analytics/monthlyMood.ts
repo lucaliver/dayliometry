@@ -26,8 +26,7 @@ export function getMonthlyMood(entries: ScoredEntry[]): MonthlyMoodPoint[] {
   });
 }
 
-/** The single best month by average mood. Months with very few entries are
- * excluded when possible so a month with one lucky day can't win outright. */
+/** Skips thin months when possible, so one lucky day cannot win. */
 export function getBestMonth(points: MonthlyMoodPoint[]): StandoutDaysResult["bestMonth"] {
   const MIN_COUNT = 10;
   const tracked = points.flatMap(({ month, avgMood, count }) =>

@@ -11,8 +11,6 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-/** Interpolates across Daylio's 5-color mood ramp for any scale length, so
- * custom mood sets (not just the default 5) still land on sane colors. */
 export function moodColor(index: number, total: number): string {
   if (total <= 1) return `rgb(${MOOD_STOPS[4].join(",")})`;
 

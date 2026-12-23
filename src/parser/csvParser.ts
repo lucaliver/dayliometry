@@ -12,13 +12,12 @@ export interface RawDaylioRow {
   note: string;
 }
 
-/** Parses a Daylio CSV export entirely in-browser. Rejects on malformed input. */
 export function parseDaylioCsv(file: File): Promise<RawDaylioRow[]> {
   return new Promise((resolve, reject) => {
     Papa.parse<RawDaylioRow>(file, {
       header: true,
       skipEmptyLines: true,
-      // Daylio exports with a UTF-8 BOM prefixed onto the first header.
+      // Daylio exports start with a UTF-8 BOM.
       transformHeader: (h) => h.trim().replace(/^\uFEFF/, ""),
       complete: (results) => {
         if (!results.data.length) {

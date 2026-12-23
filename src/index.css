@@ -22,10 +22,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Every rounded+bordered box (cards, pills, tiles) showed a faint double
- * edge at their corners on high-DPI screens — Chromium anti-aliasing the
- * border and the background separately where they curve. Clipping the
- * background to the padding box removes the seam. */
+/* Avoids a faint double edge on rounded borders in Chromium on high-DPI screens. */
 [class*="rounded-"] {
   background-clip: padding-box;
 }
@@ -35,7 +32,6 @@ body {
   color: var(--color-bg);
 }
 
-/* Thin, unobtrusive scrollbars for the horizontally-scrolling heatmap. */
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
@@ -49,9 +45,6 @@ body {
   border-radius: 999px;
 }
 
-/* Entrance animations. Visible-but-static by default so reduced-motion
- * users never end up stuck at opacity: 0 — the animation only plays under
- * the media query below. */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -63,6 +56,7 @@ body {
   }
 }
 
+/* Visible by default, so reduced-motion users never get stuck at opacity 0. */
 .animate-fade-in-up {
   opacity: 1;
 }
@@ -73,10 +67,7 @@ body {
   }
 }
 
-/* Reset the native <dialog> chrome and center it explicitly — components
- * style the box itself. Relying on the UA stylesheet's own centering was
- * inconsistent, so `position`/`inset`/`margin` are spelled out here rather
- * than assumed. */
+/* Centered explicitly: browser defaults are inconsistent. */
 dialog {
   position: fixed;
   inset: 0;

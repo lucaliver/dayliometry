@@ -10,16 +10,11 @@ import { monthKey, monthRange } from "../lib/date";
 
 const MAX_SUGGESTIONS = 8;
 const MAX_COMPANIONS = 6;
-/** A word only counts as "written alongside" if it shares at least this
- * many notes with the searched word, and at least this share of them — so a
- * single coincidental pairing can't top the list on lift alone. */
+/** Minimum shared notes, and share of notes, so one coincidence cannot top the list. */
 const MIN_COMPANION_NOTES = 3;
 const MIN_COMPANION_SHARE = 0.05;
-/** Under this many calendar years *spanned*, a year-by-year trend is two
- * bars and says nothing; month buckets carry the shape instead. Measured on
- * the span rather than on how many years contain notes, which also bounds
- * month bucketing at 24 bars — a 2019 note and a 2025 note are two distinct
- * years but seven years of empty months to draw. */
+/** Below this span, months are used instead of years. Measured on the span, not on years with
+ * notes, which also caps the chart at 24 months. */
 const MIN_YEARS_FOR_YEAR_TREND = 3;
 
 function bump(map: Map<string, number>, key: string, by: number): void {
@@ -30,9 +25,7 @@ function periodKey(date: Date, granularity: "year" | "month"): string {
   return granularity === "year" ? String(date.getFullYear()) : monthKey(date);
 }
 
-/** Every bucket from `first` to `last` inclusive, including ones with no
- * notes in them — a trend chart that silently skips empty months would draw
- * a gap in tracking as a smooth line. */
+/** Includes empty periods, so gaps stay visible. */
 function periodRange(first: Date, last: Date, granularity: "year" | "month"): string[] {
   if (granularity === "month") return monthRange(first, last);
   const periods: string[] = [];
@@ -40,19 +33,12 @@ function periodRange(first: Date, last: Date, granularity: "year" | "month"): st
   return periods;
 }
 
-/** Puts a search box query through the same character rules as note
- * tokenization, so what someone types can actually match what was indexed.
- * Only the first word survives — the index is word-level, so a phrase has
- * nothing to match against. Unlike the tokenizer this keeps fragments below
- * MIN_WORD_LENGTH: a single letter is never an indexed word itself, but it
- * is what someone has typed partway through a longer one, and the
- * suggestion list runs off it. */
+/** Same rules as note tokenization, so a query can match the index. Only the first word is kept:
+ * the index holds single words. */
 export function normalizeQuery(raw: string): string {
   return splitWords(raw)[0] ?? "";
 }
 
-/** Builds the inverted index once per dataset. Everything the search box
- * shows is derived from this — a query never rescans the entries. */
 export function buildNoteSearchIndex(
   entries: ScoredEntry[],
   moodOrder: string[],
@@ -104,9 +90,6 @@ export function buildNoteSearchIndex(
   };
 }
 
-/** Words to offer for a partly-typed query: the exact word first, then ones
- * starting with it, then ones merely containing it — each group already in
- * most-written-first order because the vocabulary is. */
 export function suggestWords(
   index: NoteSearchIndex,
   rawQuery: string,
@@ -128,9 +111,6 @@ export function suggestWords(
   return [...(exact ? [exact] : []), ...startsWith, ...contains].slice(0, limit);
 }
 
-/** Everything known about one word: how often it was written, in which
- * moods, how that moved over time, and what else tends to be in the same
- * note. Returns null for a word that was never written. */
 export function searchWord(index: NoteSearchIndex, rawWord: string): WordSearchResult | null {
   const word = normalizeQuery(rawWord);
   const postings = word ? index.postings.get(word) : undefined;
@@ -165,8 +145,6 @@ export function searchWord(index: NoteSearchIndex, rawWord: string): WordSearchR
     }
     bump(perMood, entry.mood, posting.mentions);
 
-    // Counted once per note, not once per mention: "written alongside" is
-    // about which notes two words share, not how often either is repeated.
     for (const other of new Set(entry.noteWords)) {
       if (other !== word) bump(companionNotes, other, 1);
     }
@@ -200,9 +178,7 @@ export function searchWord(index: NoteSearchIndex, rawWord: string): WordSearchR
     };
   });
 
-  // Same "lift" idea as the per-mood word associations in notes.ts: how much
-  // more often a word shares a note with this one than it shows up in notes
-  // generally. A ratio of frequencies, nothing more.
+  // Lift: how much more often a word shares a note with this one than it appears in notes overall.
   const minShared = Math.max(
     MIN_COMPANION_NOTES,
     Math.ceil(postings.length * MIN_COMPANION_SHARE),

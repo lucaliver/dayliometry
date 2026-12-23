@@ -5,10 +5,6 @@ import { useData } from "../data/useData";
 import { Spinner } from "./Spinner";
 import { ChevronDownIcon } from "./icons";
 
-/** A control as it's labelled in Daylio's own UI. Picked out of the
- * sentence so the export steps can be followed by scanning for the thing to
- * tap, rather than read end to end — quotes around them did the same job
- * far more weakly. */
 function AppLabel({ children }: { children: string }) {
   return <b className="font-semibold text-(--color-text-primary)">{children}</b>;
 }
@@ -18,11 +14,8 @@ export function FileUpload() {
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  // On some devices the native file picker takes a visible moment to open
-  // (or to hand back the picked file). There's no event for "the picker is
-  // opening," so this covers the gap: flip on tap, and clear it either when
-  // a file arrives (onChange, below) or the picker is dismissed without one
-  // (the window regains focus).
+  // The native picker can take a moment to open and fires no event, so this is set on tap and
+  // cleared when a file arrives or the window regains focus.
   const [isOpening, setIsOpening] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,9 +28,6 @@ export function FileUpload() {
     return () => window.removeEventListener("focus", handleFocus);
   }, [isOpening]);
 
-  // A floating panel (rather than an inline <details>) so opening it never
-  // reflows the rest of the page — this whole screen is vertically centered,
-  // and an inline-expanding block would shove the logo/dropzone upward.
   useEffect(() => {
     if (!showHelp) return;
     function handlePointerDown(e: PointerEvent) {
@@ -59,8 +49,7 @@ export function FileUpload() {
     setIsOpening(false);
     setIsLoading(true);
     const startedAt = Date.now();
-    // Real exports parse in well under this, so without a floor the loading
-    // state would flash and disappear before it registers as feedback.
+    // Without a minimum, the loading state would just flash.
     const MIN_VISIBLE_MS = 500;
 
     try {
@@ -80,16 +69,11 @@ export function FileUpload() {
     }
   }, [loadEntries]);
 
-  // The drop target is the whole window, not just the dashed box: a file
-  // dragged onto this page is unambiguous, and aiming for the box is fiddly
-  // — especially on a laptop trackpad. dragover has to preventDefault
-  // everywhere regardless, or a near-miss lands outside the box and the
-  // browser navigates away to open the file itself.
+  // The whole window accepts drops. Without preventDefault everywhere, a near miss makes the
+  // browser open the file.
   useEffect(() => {
-    // dragenter/dragleave fire again for every element crossed on the way
-    // in, so a depth count is what tells an actual exit from a child
-    // boundary. Live outside React state: these fire far faster than
-    // renders, and only the 0/non-0 transition needs to reach the UI.
+    // dragenter and dragleave also fire for every child element, so only the depth tells a real
+    // exit.
     let depth = 0;
     const carriesFiles = (e: DragEvent) =>
       Array.from(e.dataTransfer?.types ?? []).includes("Files");
@@ -114,16 +98,12 @@ export function FileUpload() {
       e.preventDefault();
       depth = 0;
       setIsDragging(false);
-      // Still swallowed while a file is already parsing — the default was
-      // prevented above, so ignoring it here drops it harmlessly instead of
-      // letting the browser open it.
       if (isLoading) return;
       const file = e.dataTransfer?.files[0];
       if (file) void handleFile(file);
     }
 
-    // A drag abandoned with Escape doesn't always leave through the window
-    // edge, so the count can be left standing with the overlay still up.
+    // A drag cancelled with Escape may never fire dragleave.
     function handleDragEnd() {
       depth = 0;
       setIsDragging(false);
@@ -145,8 +125,6 @@ export function FileUpload() {
 
   return (
     <div className="flex min-h-dvh flex-col items-center p-5">
-      {/* Marks the whole viewport as the target while a file is over it.
-          pointer-events-none so it never eats the drag events themselves. */}
       {isDragging && (
         <div className="pointer-events-none fixed inset-0 z-40 m-2 rounded-3xl border-2 border-dashed border-(--color-accent) bg-(--color-accent)/5" />
       )}

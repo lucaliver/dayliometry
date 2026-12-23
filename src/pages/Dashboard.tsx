@@ -79,8 +79,6 @@ export function Dashboard() {
         <StandoutDays standoutDays={dashboardData.standoutDays} moodOrder={dashboardData.moodOrder} />
       ),
     },
-    // Only worth a row in the sections menu if the export tracks any scales
-    // at all — plenty of Daylio users never turn the feature on.
     ...(dashboardData.scales.length > 0
       ? [
           {

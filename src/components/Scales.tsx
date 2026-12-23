@@ -16,15 +16,12 @@ import { ShowMoreButton } from "./ShowMoreButton";
 import { moodColor } from "../lib/color";
 import { formatDate, formatMonthShort } from "../lib/format";
 
-/** Daylio counts moods from 1, so a stored moodValue of 3 reads "4.00" —
- * the same +1 the rest of the app applies before showing one. */
+/** Moods are stored from 0 but Daylio counts them from 1. */
 function displayMood(moodValue: number): string {
   return (moodValue + 1).toFixed(2);
 }
 
-/** Plain words for a rank correlation, because "ρ = 0.31" tells almost
- * nobody anything. Deliberately hedged: this describes how the two moved
- * together, never that one moved the other. */
+/** Worded as a relation, never as a cause. */
 function correlationWording(r: number): string {
   const strength = Math.abs(r);
   const direction = r > 0 ? "" : "inverse ";
@@ -38,9 +35,6 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint: 
   return (
     <div className="rounded-2xl bg-(--color-surface-2) px-3 py-2.5">
       <p className="text-sm text-(--color-text-secondary)">{label}</p>
-      {/* Wrapping, not truncating: a level called "Sud generico" is the
-          whole point of the tile, and three of these sit side by side on a
-          phone. Non-breaking spaces keep "2.9 / 5" on one line regardless. */}
       <p className="mt-0.5 text-base font-bold leading-snug tracking-tight sm:text-lg">{value}</p>
       <p className="text-sm leading-snug text-(--color-text-tertiary)">{hint}</p>
     </div>
@@ -56,11 +50,6 @@ function SubHeading({ title, note }: { title: string; note: string }) {
   );
 }
 
-/** Activities that separate one side of a scale from the other, as chips.
- * The number is the gap between the two sides, shown unsigned and with a %
- * the way ActivityChanges.tsx shows its own trend — which side it leans to
- * is what the heading above says. The tooltip carries both rates it came
- * from, for anyone who wants to see the subtraction. */
 function ActivityChips({ links, color }: { links: ScaleActivityLink[]; color: string }) {
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -81,10 +70,6 @@ function ActivityChips({ links, color }: { links: ScaleActivityLink[]; color: st
 }
 
 function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[] }) {
-  // Opens on the scale's identity — coverage, the three tiles, and the
-  // level breakdown — with the three deeper blocks folded away. This is by
-  // far the longest card in the app once all four are out, and a scale with
-  // a short history has nothing behind the toggle at all.
   const [expanded, setExpanded] = useState(false);
   const collapsedBlocks = [
     scale.byMonth.length > 0,
@@ -94,7 +79,6 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
 
   const coverage = (scale.entriesLogged / scale.totalEntries) * 100;
   const maxLevelCount = Math.max(...scale.levelStats.map((l) => l.count));
-  // Best -> worst on screen, same direction the mood lists elsewhere read.
   const levelsDesc = [...scale.levelStats].reverse();
   const nearestLevel = scale.levelStats.reduce((closest, level) =>
     Math.abs(level.value - scale.avgValue) < Math.abs(closest.value - scale.avgValue)
@@ -240,8 +224,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   iconType="circle"
                   iconSize={8}
                 />
-                {/* connectNulls stays off on both: a month the scale went
-                    unlogged should read as a gap, not a line drawn over it. */}
+                {/* No connectNulls: unlogged months must stay gaps. */}
                 <Line
                   yAxisId="mood"
                   type="monotone"
@@ -385,8 +368,7 @@ export function Scales({ scales, moodOrder }: { scales: ScaleStat[]; moodOrder: 
         </div>
       )}
 
-      {/* Keyed so switching scales remounts rather than animating one
-          scale's bars into another's — the numbers aren't comparable. */}
+      {/* Keyed so switching scale remounts instead of animating between unrelated values. */}
       <ScalePanel key={active.name} scale={active} moodOrder={moodOrder} />
     </Card>
   );

@@ -2,16 +2,9 @@ import type { NotesAnalysisScope, ScoredEntry, WordFrequency } from "../types";
 
 const MAX_TOP_WORDS = 60;
 const MAX_WORDS_PER_MOOD = 4;
-// A word needs at least this many mentions within a mood to be considered
-// for "words associated with this mood" — otherwise one rare word used
-// only a couple of times looks artificially "distinctive" purely from
-// small-sample noise.
+// Rare words look distinctive for a mood purely from small samples.
 const MIN_MOOD_WORD_COUNT = 5;
-/** The cloud and the per-mood lists pick words to show you unprompted, and
- * at two letters nearly everything is grammar — "to", "de", "il" would
- * crowd out the words that actually say something. The search index keeps
- * them (parser/normalizer.ts): there you've named the word you want, so
- * "yt" should find its notes. */
+/** Two-letter words are mostly grammar. Search still finds them. */
 const MIN_DISPLAY_WORD_LENGTH = 3;
 
 function countWords(entries: ScoredEntry[]): Map<string, number> {
@@ -47,9 +40,7 @@ function analyzeScope(
     const moodCounts = countWords(moodEntries);
     const totalWordsInMood = moodEntries.reduce((a, e) => a + e.noteWords.length, 0);
 
-    // "Lift": how much more often a word shows up in this mood's notes than
-    // in notes overall. Purely a frequency ratio — descriptive, not a
-    // sentiment or causal claim (Plan.md principle 6).
+    // Lift: how much more often a word appears in this mood than overall.
     const words = Array.from(moodCounts.entries())
       .filter(([, count]) => count >= MIN_MOOD_WORD_COUNT)
       .map(([word, count]) => {
@@ -78,10 +69,6 @@ function analyzeScope(
   };
 }
 
-/** Word frequency, per-mood word associations, and note length vs. mood —
- * computed once per year present in the data plus an "All time" scope, so
- * switching tabs in the UI is just picking an already-computed entry, no
- * recomputation. */
 export function getNotesAnalysis(
   entries: ScoredEntry[],
   moodOrder: string[],

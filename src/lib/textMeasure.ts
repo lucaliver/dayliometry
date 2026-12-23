@@ -9,21 +9,12 @@ function getCtx(): CanvasRenderingContext2D {
   return sharedCtx!;
 }
 
-/** Pixel width of `text` at the given size/weight, using the same font
- * stack the export card renders with (see EXPORT_FONT_SANS) — used to place
- * adjacent SVG <text> elements (e.g. two differently-colored words in one
- * line) side by side without overlapping or guessing at gaps. */
 export function measureWidth(text: string, fontSizePx: number, fontWeight = 400): number {
   const ctx = getCtx();
   ctx.font = `${fontWeight} ${fontSizePx}px ${EXPORT_FONT_SANS}`;
   return ctx.measureText(text).width;
 }
 
-/** Largest font size at or below `maxFontSize` that renders `text` no wider
- * than `maxWidth` — for the handful of card elements (the year headline, the
- * big mood word) where shrinking to fit reads better than truncating text
- * that's short but of genuinely unpredictable width (a custom mood name, or
- * the word "All time" next to a 4-digit year at the same type scale). */
 export function fitFontSize(
   text: string,
   maxWidth: number,
@@ -34,11 +25,7 @@ export function fitFontSize(
   return widthAtMax > maxWidth ? maxFontSize * (maxWidth / widthAtMax) * 0.98 : maxFontSize;
 }
 
-/** Truncates `text` with a trailing ellipsis so it renders no wider than
- * `maxWidth` at the given size/weight. SVG <text> has no CSS text-overflow —
- * this measures with an offscreen canvas (same font stack as the card) and
- * trims to fit, for content whose length is entirely user-defined (activity
- * and mood names). */
+/** SVG <text> has no text-overflow. */
 export function truncateToWidth(
   text: string,
   maxWidth: number,

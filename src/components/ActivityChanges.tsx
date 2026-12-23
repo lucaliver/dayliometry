@@ -20,7 +20,7 @@ function ActivityList({ items, color }: { items: ActivityYearStat[]; color: stri
           <div className="flex items-center gap-3">
             <Sparkline values={a.byYear.map((y) => y.pctDays)} color={color} />
             <span className="w-14 text-right text-sm font-semibold" style={{ color }}>
-              {/* Round first so e.g. -0.3 doesn't print as the confusing "-0%". */}
+              {/* Rounded first to avoid "-0%". */}
               {Math.round(a.trend) > 0 ? "+" : ""}
               {Math.round(a.trend)}%
             </span>

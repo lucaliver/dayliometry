@@ -21,9 +21,6 @@ const WORRIED_BROWS = (
   </>
 );
 
-/** Five hand-drawn expressions, keyed to Daylio's own worst -> best glyphs:
- * a scrunched frown, a plain frown, a flat line, a gentle smile, and a big
- * open grin. */
 function Expression({ bucket }: { bucket: 0 | 1 | 2 | 3 | 4 }) {
   switch (bucket) {
     case 0: // awful
@@ -86,11 +83,7 @@ function Expression({ bucket }: { bucket: 0 | 1 | 2 | 3 | 4 }) {
   }
 }
 
-/** A small emoji-style face, colored and expressed along the mood scale —
- * matching Daylio's own mood glyphs (a scrunched frown at the worst end, an
- * open grin at the best) so the same visual language carries into every
- * chart. Expressions are bucketed into Daylio's 5 archetypes; the fill color
- * still interpolates continuously so non-5-point scales land on sane hues. */
+/** Expressions fall into five buckets, colours interpolate, so scales of any length work. */
 export function MoodFace({
   index,
   total,

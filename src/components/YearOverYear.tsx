@@ -3,10 +3,8 @@ import { Card } from "./Card";
 import { MoodFace } from "./MoodFace";
 
 function Delta({ value }: { value: number | null }) {
-  // No prior year to compare against (first year in the data) — say
-  // nothing rather than a placeholder like "n/a".
   if (value === null) return null;
-  // Round first so e.g. -0.3% doesn't print as the confusing "-0%".
+  // Rounded first to avoid "-0%".
   const rounded = Math.round(value);
   const sign = rounded > 0 ? "+" : "";
   return (
@@ -27,9 +25,7 @@ const cellClass = "px-4 py-2.5 whitespace-nowrap";
 export function YearOverYear({ rows, moodOrder }: { rows: YearOverYearRow[]; moodOrder: string[] }) {
   return (
     <Card title="Year over year" subtitle="Each year compared to the one before it, over the same months and days when one is partial">
-      {/* See ActivityHeatmap.tsx for why the rounded corner clip lives on
-          an outer, non-scrolling wrapper rather than the scroll container
-          itself — the sticky first column needs it there to clip cleanly. */}
+      {/* Clipped one level up: see ActivityHeatmap.tsx. */}
       <div className="overflow-hidden rounded-xl">
         <div className="thin-scrollbar overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-sm">

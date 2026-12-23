@@ -11,10 +11,6 @@ const BOLD_RE = new RegExp(
   `^(${FULL_DATE_RE.source}|${ANNIVERSARY_RE.source}|\\d{4}|\\d+(?:\\.\\d+)?%)$`,
 );
 
-/** Quoted activity names, the anniversary date and "Nth Daylio
- * anniversary" phrase, standalone years, and plain (unsigned) percentages
- * are bolded; signed percentages (a directional change) are colored
- * green/red by sign instead. Everything else renders as plain text. */
 function renderInsight(text: string) {
   const parts = text.split(TOKEN_RE);
   return parts.map((part, i) => {

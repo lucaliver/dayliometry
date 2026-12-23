@@ -10,42 +10,31 @@ import type {
 import { groupBy, mean } from "../lib/collections";
 import { monthKey, monthRange } from "../lib/date";
 
-/** Daylio hangs every scale off the same five-slot ladder, whatever number
- * of levels the scale itself defines: a four-level scale lands on slots 1,
- * 2, 4 and 5, so its top level exports as the otherwise impossible "5/4".
- * That's why the ladder, not the declared level count, is the denominator —
- * reading "4/4" as full marks would put a four-level scale's third level at
- * 100%. Only raised past 5 if an export ever carries a bigger slot, so an
- * unfamiliar scale still charts against a range that contains it. */
+/** Daylio puts every scale on the same five slots: a four-level scale uses 1, 2, 4 and 5, so its
+ * top level exports as "5/4". The slot count, not the declared levels, is the denominator. */
 const LADDER_SLOTS = 5;
 
-/** A rank correlation over a dozen days is noise with a decimal point on
- * it. Below this the tile says so instead of printing a number. */
+/** Fewer entries than this make a correlation noise. */
 const MIN_ENTRIES_FOR_CORRELATION = 20;
 
-/** Three per weekday, on average — under that, a weekday's "average" rests
- * on one or two days and the bars compare accidents. */
+/** About three per weekday. */
 const MIN_ENTRIES_FOR_WEEKDAY = 21;
 
-/** Two months make a line segment, not a trend. */
 const MIN_MONTHS_FOR_TREND = 3;
 
-/** Both sides of the high/low split need enough days to be worth comparing,
- * and an activity needs to turn up often enough that its rate isn't set by
- * a single day either way. */
+/** Keeps a single day from deciding the comparison between high and low days. */
 const MIN_DAYS_PER_SIDE = 10;
 const MIN_ACTIVITY_DAYS = 8;
 const MAX_ACTIVITY_LINKS = 5;
-/** Percentage points. Under this the gap is too small to call a difference. */
+/** Percentage points. */
 const MIN_ACTIVITY_DIFF = 8;
 
-/** JS weeks start on Sunday; the chart reads Monday-first. */
+/** JS weeks start on Sunday. */
 function mondayFirstIndex(date: Date): number {
   return (date.getDay() + 6) % 7;
 }
 
-/** Average ranks, so the heavy ties a mood scale produces (half a year of
- * "Medio") are shared out rather than ordered arbitrarily. */
+/** Ties share their average rank. */
 function averageRanks(values: number[]): number[] {
   const order = values.map((_, i) => i).sort((a, b) => values[a] - values[b]);
   const ranks = new Array<number>(values.length);
@@ -60,11 +49,8 @@ function averageRanks(values: number[]): number[] {
   return ranks;
 }
 
-/** Spearman's rho: Pearson over the ranks. Ranks rather than raw values
- * because the ladder's slots aren't evenly spaced (a four-level scale skips
- * slot 3), so the gaps between levels carry no meaning worth measuring.
- * Null when either side never varies — a scale always logged at the same
- * level has no relationship to report, not a zero one. */
+/** Spearman correlation: ranks, because the slots are not evenly spaced. Null when either side
+ * never varies. */
 function spearman(xs: number[], ys: number[]): number | null {
   if (xs.length < 2) return null;
   const rx = averageRanks(xs);
@@ -83,9 +69,7 @@ function spearman(xs: number[], ys: number[]): number | null {
   return den > 0 ? num / den : null;
 }
 
-/** Every entry that logged this scale, paired with the slot it logged. An
- * entry can carry the same scale twice only if the export is malformed; the
- * first reading wins so one row can't count twice in the distribution. */
+/** The first reading wins if a malformed row repeats a scale. */
 function readingsFor(entries: ScoredEntry[], name: string) {
   const readings: { entry: ScoredEntry; value: number }[] = [];
   for (const entry of entries) {
@@ -122,8 +106,6 @@ function buildByMonth(
   const byMonth = groupBy(readings, (r) => monthKey(r.entry.date));
   if (byMonth.size < MIN_MONTHS_FOR_TREND) return [];
 
-  // Walk the calendar rather than the keys, so a month the scale went
-  // unlogged shows up as a break in the line instead of vanishing.
   const first = readings[0].entry.date;
   const last = readings[readings.length - 1].entry.date;
   return monthRange(first, last).map((month) => {
@@ -146,8 +128,7 @@ function buildByWeekday(
   for (const { entry, value } of readings) {
     const bucket = buckets[mondayFirstIndex(entry.date)];
     bucket.values.push(value);
-    // The CSV's own weekday name, so the labels stay in whatever language
-    // the export was written in rather than switching to the browser's.
+    // The CSV's own weekday name keeps the export's language.
     if (!bucket.label && entry.weekday) bucket.label = entry.weekday;
   }
 
@@ -160,9 +141,7 @@ function buildByWeekday(
   }));
 }
 
-/** Which activities separate the scale's good days from its bad ones. Split
- * at the midpoint of the levels actually logged, so a scale never rated
- * above the middle still splits somewhere meaningful. */
+/** Splits at the midpoint of the levels actually logged. */
 function buildContrast(
   readings: { entry: ScoredEntry; value: number }[],
   levelStats: ScaleLevelStat[],
@@ -183,8 +162,6 @@ function buildContrast(
   const highLevels = levelStats.filter((l) => l.value > midpoint);
   const lowLevels = levelStats.filter((l) => l.value < midpoint);
 
-  // Days, not entries: an activity logged twice in one day is still one day
-  // of it, the same denominator analytics/activityStats.ts counts in.
   const daysWith = (side: typeof readings) => {
     const counts = new Map<string, number>();
     for (const { entry } of side) {
@@ -227,17 +204,7 @@ function buildContrast(
   };
 }
 
-/** Per-scale stats for the Scales section: how often each level was logged,
- * how the day felt at each, where the scale drifted over time, and which
- * activities sit alongside its good and bad days.
- *
- * Everything here is a count, an average, or a rank correlation — nothing
- * claims the scale moved the mood, or the reverse (Plan.md principle 6).
- * Blocks that the history can't yet support come back empty rather than
- * estimated from a handful of days (Plan.md principle 5). */
 export function getScaleStats(entries: ScoredEntry[]): ScaleStat[] {
-  // Names in first-logged order, then re-sorted by usage below — a Map keeps
-  // the pass over entries single and the ordering deterministic.
   const declaredLevels = new Map<string, number>();
   const levelLabels = new Map<string, Map<number, string>>();
   for (const entry of entries) {
@@ -247,8 +214,7 @@ export function getScaleStats(entries: ScoredEntry[]): ScaleStat[] {
         Math.max(declaredLevels.get(scale.name) ?? 0, scale.levels),
       );
       if (!levelLabels.has(scale.name)) levelLabels.set(scale.name, new Map());
-      // Last write wins: a level renamed part-way through a history reads
-      // under the name it carries today, which is the one the user knows.
+      // A renamed level shows its latest name.
       if (scale.label) levelLabels.get(scale.name)!.set(scale.value, scale.label);
     }
   }

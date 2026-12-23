@@ -2,23 +2,15 @@ import type { Achievement, ScoredEntry } from "../types";
 import { formatDate } from "../lib/format";
 import { minutesOfDay, MS_PER_DAY } from "../lib/date";
 
-/** Every badge below is gated on one of these. The bar is "would a person
- * find this remarkable?", not "did this ever happen?" — one stray entry
- * after midnight is an accident, and announcing it as a Night Owl badge
- * makes the whole card feel like it's grasping. Set so a badge means a real
- * pattern turned up; a short history simply earns fewer of them. */
-const MIN_ODD_HOUR_ENTRIES = 10; // night owl / early bird
-const MIN_ACTIVITY_STREAK = 7; // the regular: a full week, every day
+/** Set so a badge means a real pattern, not a one-off accident. */
+const MIN_ODD_HOUR_ENTRIES = 10;
+const MIN_ACTIVITY_STREAK = 7;
 const MIN_ONE_HIT_ACTIVITIES = 5;
-const MIN_SILENT_DAYS = 14; // the great disappearance: over a fortnight gone
-const MIN_IDENTICAL_DAYS = 5; // groundhog day
-const MIN_LONG_NOTE_WORDS = 150; // war and peace: an essay, not a paragraph
+const MIN_SILENT_DAYS = 14;
+const MIN_IDENTICAL_DAYS = 5;
+const MIN_LONG_NOTE_WORDS = 150;
 const MIN_COMPLETIONIST_ACTIVITIES = 10;
-/** Some badges make a claim about the sweep of a history — "never mentioned
- * again", "across your whole history" — and those are empty words until
- * there is a history to sweep. On a single entry every activity on it has
- * been logged exactly once, which is not a one-hit wonder, just a new
- * account. */
+/** "Never mentioned again" and "across your whole history" mean nothing on a new account. */
 const MIN_ENTRIES_FOR_HISTORY_BADGES = 30;
 
 function parseHour(time: string): number | null {
@@ -165,15 +157,11 @@ function findWarAndPeace(entries: ScoredEntry[]): Achievement | null {
 function findMoodRollercoaster(entries: ScoredEntry[], moodOrder: string[]): Achievement | null {
   let biggest: { swing: number; a: ScoredEntry; b: ScoredEntry } | null = null;
   for (let i = 1; i < entries.length; i++) {
-    // Adjacent in the log isn't enough — after a month away from the app,
-    // two neighbouring entries are a month apart, and calling that a
-    // back-to-back swing would be wrong on both words.
+    // Neighbouring entries can be weeks apart if logging stopped in between.
     if (dayDiff(entries[i - 1].fullDate, entries[i].fullDate) > 1) continue;
     const swing = Math.abs(entries[i].moodValue - entries[i - 1].moodValue);
     if (!biggest || swing > biggest.swing) biggest = { swing, a: entries[i - 1], b: entries[i] };
   }
-  // The whole scale, worst straight to best. Anything less is an ordinary
-  // couple of days, and this badge claims a rollercoaster.
   const threshold = Math.max(2, moodOrder.length - 1);
   if (!biggest || biggest.swing < threshold) return null;
   return {
@@ -183,10 +171,6 @@ function findMoodRollercoaster(entries: ScoredEntry[], moodOrder: string[]): Ach
   };
 }
 
-/** Light, deliberately silly achievement badges mined from patterns in the
- * data — a fun break from the analytical tone of everything else. Each one
- * only appears when it found something genuinely worth pointing out, so the
- * card's length reflects how much odd behavior actually turned up. */
 export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Achievement[] {
   if (entries.length === 0) return [];
 
@@ -219,7 +203,5 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
     findMoodRollercoaster(entries, moodOrder),
   ].filter((a): a is Achievement => a !== null);
 
-  // The origin story is the one unconditional badge: a first entry always
-  // exists and is always a milestone.
   return [originStory, ...conditional.slice(0, 6), ...(completionist ? [completionist] : [])];
 }

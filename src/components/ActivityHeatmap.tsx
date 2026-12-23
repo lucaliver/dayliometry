@@ -6,10 +6,6 @@ import { SortIcon } from "./icons";
 
 type SortMode = "frequency" | "increase" | "decrease" | "alphabetical";
 
-/** Opens on just the top few rows. A long-running tracker can accumulate
- * dozens of activities, and a grid that tall pushes everything below it off
- * the page before it has said anything. The sort control picks which few
- * these are. */
 const COLLAPSED_ROWS = 6;
 
 const SORTERS: Record<SortMode, (a: ActivityYearStat, b: ActivityYearStat) => number> = {
@@ -19,9 +15,6 @@ const SORTERS: Record<SortMode, (a: ActivityYearStat, b: ActivityYearStat) => nu
   alphabetical: (a, b) => a.activity.localeCompare(b.activity),
 };
 
-// Two-hue scale (red -> green) rather than one hue faded by opacity — low
-// values stay clearly visible/colored instead of fading toward invisible
-// against the dark background.
 const HEATMAP_LOW: [number, number, number] = [229, 72, 77]; // --color-negative
 const HEATMAP_HIGH: [number, number, number] = [52, 196, 113]; // --color-accent
 
@@ -61,11 +54,8 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
         </div>
       }
     >
-      {/* A rounded `overflow: hidden` outer wrapper, with the actual
-          scrolling on an unrounded inner div — `position: sticky` children
-          (the frozen row/column headers below) can paint past a scrolling
-          ancestor's own border-radius in Chromium/WebKit, so the corner
-          clipping has to happen one level up from the scroll container. */}
+      {/* Sticky cells paint past the rounded corners of a scrolling parent in Chromium and
+          WebKit, so the clipping sits one level up. */}
       <div className="overflow-hidden rounded-xl">
         <div
           className={`thin-scrollbar overflow-x-auto ${

@@ -9,9 +9,6 @@ const MIN_FONT = 13;
 const MAX_FONT = 64;
 const CLOUD_FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
-// Vivid, varied hues against the app's dark surface — leans on the accent
-// green and info blue already used elsewhere, plus a few extra colors so the
-// cloud doesn't read as monochrome the way the old inline word list did.
 const CLOUD_COLORS = [
   "#34c471",
   "#5b9bf5",
@@ -27,10 +24,7 @@ function hashString(s: string): number {
   return Math.abs(h);
 }
 
-// Deterministic per word (not Math.random) so the same note text always
-// lays out the same way instead of jiggling on every re-render. Mostly
-// horizontal for readability, a slice rotated 90°, a few gently tilted —
-// the classic word-cloud texture without making most of it hard to read.
+// Deterministic per word, so the cloud does not change on every render.
 function rotationFor(word: string): number {
   const h = hashString(word);
   const bucket = h % 100;
@@ -71,10 +65,7 @@ function WordCloud({
 
   const cloudWords = useMemo(() => words.map((w) => ({ text: w.word, value: w.count })), [words]);
 
-  // d3-cloud's layout effect keys off referential identity of these
-  // accessors, so they're memoized on `words` rather than redefined inline —
-  // otherwise every unrelated re-render of this card would re-run the
-  // layout and reshuffle every word's position.
+  // d3-cloud redoes the layout when these accessors change identity.
   const fontSizeAccessor = useMemo(() => {
     const counts = words.map((w) => w.count);
     const min = Math.min(...counts);
@@ -95,10 +86,7 @@ function WordCloud({
     );
   }
 
-  // Clicking a word searches it, but the cloud stays a single `img` for
-  // assistive tech rather than 60 focusable elements: the search box's
-  // suggestion list reaches every one of these words by keyboard, and reads
-  // their counts out loud while it does.
+  // A single image for assistive tech: the search suggestions already reach every word by keyboard.
   return (
     <div
       ref={containerRef}
@@ -156,11 +144,8 @@ export function NotesAnalysis({
   const searchRef = useRef<HTMLDivElement | null>(null);
   const moodIndex = useMemo(() => new Map(moodOrder.map((m, i) => [m, i])), [moodOrder]);
 
-  // Every word shown in this card is a search shortcut. The results land
-  // above the word cloud and the per-mood lists, so scroll back up to them —
-  // otherwise a tap looks like it did nothing. Only for a deliberate pick:
-  // wired to plain typing it would tug the page on every keystroke, since
-  // the scroll margin below puts the panel's top under the sticky header.
+  // Results appear above, so scroll up to them. Only on a pick: while typing it would move the
+  // page on every keystroke.
   function searchFor(word: string) {
     setQuery(word);
     searchRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -168,8 +153,6 @@ export function NotesAnalysis({
 
   if (scopes.length === 0) return null;
   const active = scopes[Math.min(tabIndex, scopes.length - 1)];
-  // Both lists are worst -> best internally (the app-wide convention);
-  // shown best -> worst here, same reasoning as the mood-confirm screen.
   const moodsWithWords = [...active.wordsByMood].reverse().filter((m) => m.words.length > 0);
   const lengthByMoodDesc = [...active.avgLengthByMood].reverse();
   const hasSearch = searchIndex.vocabulary.length > 0;

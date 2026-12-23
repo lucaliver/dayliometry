@@ -22,9 +22,7 @@ export function EntryDetailDialog({
     if (!entry && dialog.open) dialog.close();
   }, [entry]);
 
-  // The native <dialog> puts the rest of the page in the top layer's shadow
-  // but doesn't stop it from scrolling on its own — lock <body> explicitly
-  // while open, otherwise the background scrolls right under the backdrop.
+  // A native <dialog> does not stop the page behind it from scrolling.
   useEffect(() => {
     if (!entry) return;
     const { overflow } = document.body.style;

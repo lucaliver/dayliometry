@@ -35,8 +35,6 @@ const DATE_RE = /\b[A-Z][a-z]+\s\d{1,2},\s\d{4}\b/;
 const TOKEN_RE = new RegExp(`("[^"]+"|${DATE_RE.source}|\\b\\d+\\b)`, "g");
 const BOLD_RE = new RegExp(`^(${DATE_RE.source}|\\d+)$`);
 
-/** Quoted activity/mood names, dates, and bare numbers are bolded so the
- * concrete "what happened" stands out from the surrounding sentence. */
 function renderDescription(text: string) {
   const parts = text.split(TOKEN_RE);
   return parts.map((part, i) =>

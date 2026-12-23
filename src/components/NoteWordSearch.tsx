@@ -24,10 +24,7 @@ import { MoodFace } from "./MoodFace";
 import { CloseIcon, SearchIcon } from "./icons";
 
 const MAX_INLINE_SUGGESTIONS = 6;
-/** Under this many notes in a mood, its percentage swings wildly on a
- * single entry — 3 of 9 "awful" notes reads as a decisive 33%. Same
- * small-sample caution as the rest of the app (analytics/notes.ts,
- * analytics/monthlyMood.ts): shown, but visibly held at arm's length. */
+/** Below this, one note swings the percentage, so the row is dimmed. */
 const LOW_SAMPLE_NOTES = 10;
 const SHARE_COLOR = "var(--color-info)";
 
@@ -71,8 +68,7 @@ function Section({
 }
 
 function StatTiles({ result, moodOrder }: { result: WordSearchResult; moodOrder: string[] }) {
-  // Rounded before the sign is picked, so a delta of -0.001 doesn't print as
-  // a red "−0.00" — the same trap YearOverYear's Delta guards against.
+  // Rounded before the sign is picked, to avoid "-0.00".
   const delta = Math.round((result.avgMood - result.baselineAvgMood) * 100) / 100;
   const deltaSign = delta > 0 ? "+" : delta < 0 ? "−" : "";
   const tiles = [
@@ -87,8 +83,6 @@ function StatTiles({ result, moodOrder }: { result: WordSearchResult; moodOrder:
       detail: `of ${result.totalNotes} notes`,
     },
     {
-      // 1-based like every other mood readout in the app: a scale reads
-      // "2.4 / 5", not "1.4" (see StandoutDays).
       label: "Avg mood",
       value: `${(result.avgMood + 1).toFixed(2)} / ${moodOrder.length}`,
       detail: (
@@ -126,14 +120,11 @@ function StatTiles({ result, moodOrder }: { result: WordSearchResult; moodOrder:
 
 function MoodBreakdown({ result, moodOrder }: { result: WordSearchResult; moodOrder: string[] }) {
   const moodIndex = useMemo(() => new Map(moodOrder.map((m, i) => [m, i])), [moodOrder]);
-  // Best -> worst, the card's own convention; moods with no notes at all are
-  // dropped rather than drawn as an empty row that means nothing.
   const rows = [...result.byMood].reverse().filter((m) => m.notesInMood > 0);
   const maxShare = Math.max(...rows.map((m) => m.share), 0.0001);
   const hasLowSample = rows.some((m) => m.notesInMood < LOW_SAMPLE_NOTES);
 
-  // Bars are a share, not a raw count, on purpose: whichever mood is logged
-  // most often would otherwise top this list for every word.
+  // A share, not a count: otherwise the most logged mood would top every word.
   const hint = `Share of each mood's notes that mention “${result.word}”${
     hasLowSample ? ", dimmed where there are too few notes to read much into" : ""
   }`;
@@ -183,10 +174,8 @@ function TrendChart({
   const unit = byYear ? "year" : "month";
   const formatTick = (period: string) => (byYear ? period : formatMonthShort(period));
 
-  // A function dataKey per mood rather than flattening the mood counts onto
-  // the datum: mood labels come from the user's own export, so spreading
-  // them as top-level keys risks one colliding with `period` or `share`.
-  // Memoized because recharts re-runs the stack layout on identity change.
+  // Mood labels come from the user, so as plain keys they could collide with `period` or
+  // `share`. Memoized because recharts redoes the stack layout when dataKey changes identity.
   const moodAccessors = useMemo(
     () => moodOrder.map((mood) => (datum: WordPeriodStat) => datum.mentionsByMood[mood] ?? 0),
     [moodOrder],
@@ -243,9 +232,7 @@ function TrendChart({
                 return `${label} · ${totalsByPeriod.get(period) ?? 0} written`;
               }}
               formatter={(value: number | string, name: string) => {
-                // recharts types a datum as string | number, but the share
-                // line's nulls (buckets with no notes) reach the formatter
-                // as they are.
+                // recharts types omit null, but the share line can carry it.
                 if (typeof value !== "number") return ["no notes", name];
                 return name === "Share of notes"
                   ? [`${value.toFixed(0)}%`, name]
@@ -257,11 +244,8 @@ function TrendChart({
               iconType="circle"
               iconSize={8}
             />
-            {/* Worst mood first so it stacks from the bottom up, the same
-                worst -> best order the mood axis and composition chart use.
-                Square tops throughout: the best mood is often 0 in a given
-                bucket, so a rounded cap would land on a zero-height segment
-                and only some bars would end up rounded. */}
+            {/* Square tops: the best mood is often 0, so a rounded cap would land on an empty
+                segment. */}
             {moodOrder.map((mood, i) => (
               <Bar
                 key={mood}
@@ -273,9 +257,7 @@ function TrendChart({
                 maxBarSize={26}
               />
             ))}
-            {/* Breaks rather than bridges across buckets with no notes at
-                all: drawing 0% there would read as "wrote plenty, never this
-                word" when nothing was written in the first place. */}
+            {/* Gaps, not 0%, where no notes were written at all. */}
             <Line
               yAxisId="share"
               type="monotone"
@@ -352,12 +334,8 @@ function Result({
   );
 }
 
-/** Free-text search over the words kept from notes. The query resolves to a
- * word only on an exact match — a prefix would quietly fold "runny nose"
- * into a search for "run" — so partial input offers suggestions to pick
- * from instead. Suggestions render inline rather than as an overlay
- * dropdown: they're plain buttons in the flow, which keeps them reachable by
- * keyboard and screen reader without a roving-tabindex listbox. */
+/** Searches exact words only and suggests the rest: a prefix match would turn "runny nose" into
+ * "run". */
 export function NoteWordSearch({
   index,
   query,
@@ -366,11 +344,8 @@ export function NoteWordSearch({
 }: {
   index: NoteSearchIndex;
   query: string;
-  /** Raw input text, on every keystroke. */
   onQueryChange: (query: string) => void;
-  /** A word deliberately picked — a suggestion, a companion, Enter. Kept
-   * separate from typing because the parent scrolls the panel into view on
-   * a pick, which would be a jolt on every keystroke. */
+  /** Separate from typing because the parent scrolls to the panel on a pick. */
   onSelectWord: (word: string) => void;
 }) {
   const normalized = normalizeQuery(query);
@@ -387,8 +362,6 @@ export function NoteWordSearch({
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          // Enter with a partial word takes the best suggestion, so the
-          // common case never needs the mouse.
           if (!result && suggestions.length > 0) onSelectWord(suggestions[0].word);
         }}
       >
@@ -422,10 +395,7 @@ export function NoteWordSearch({
         </div>
       </form>
 
-      {/* Persistent so it actually announces: a live region that mounts with
-          its own content is often missed. Silent while a partial word is
-          still being typed — the suggestions below are buttons, and reading
-          the list out on every keystroke would drown them. */}
+      {/* Always mounted: a live region that mounts with its content is often not announced. */}
       <p role="status" className="sr-only">
         {result
           ? `“${result.word}” appears in ${result.notes} of your ${result.totalNotes} notes.`

@@ -47,9 +47,6 @@ function summarize(
     .sort((a, b) => b.pctDays - a.pctDays)
     .slice(0, TOP_ACTIVITIES);
 
-  // Best day of the scope — same tie-break as analytics/standoutDays.ts
-  // (richer context ranks first), recomputed locally since that module's
-  // version isn't scoped to a single year.
   let bestDay: ScoredEntry | null = null;
   for (const e of scopeEntries) {
     if (
@@ -83,10 +80,6 @@ function summarize(
   };
 }
 
-/** One shareable-card summary per calendar year present in the data, plus
- * an "All time" scope — same per-year-plus-all-time scoping already used by
- * analytics/notes.ts, so the share tab picker (YearInReview.tsx) feels
- * consistent with the Notes tab picker. */
 export function getYearInReview(entries: ScoredEntry[], moodOrder: string[]): YearInReviewData[] {
   if (entries.length === 0) return [];
 

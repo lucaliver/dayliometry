@@ -1,7 +1,6 @@
 import type { ActivityYearStat, ScoredEntry } from "../types";
 
-/** For each activity, the % of tracked days per year it appears on — not raw
- * counts, so gaps in logging don't distort the trend (Plan.md Part A §3). */
+/** Share of tracked days rather than raw counts, so gaps in logging do not distort the trend. */
 export function getActivityStats(entries: ScoredEntry[]): ActivityYearStat[] {
   const years = Array.from(new Set(entries.map((e) => e.date.getFullYear()))).sort(
     (a, b) => a - b,

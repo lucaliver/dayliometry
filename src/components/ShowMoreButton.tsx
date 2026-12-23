@@ -1,9 +1,5 @@
 import { ChevronDownIcon } from "./icons";
 
-/** The expand/collapse toggle used by cards that open showing only their
- * first few rows. Shared so the two never drift apart visually, and so
- * "how many are hidden" is always spelled out rather than left to a bare
- * chevron. */
 export function ShowMoreButton({
   expanded,
   hiddenCount,

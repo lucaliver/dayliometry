@@ -13,21 +13,13 @@ const PAD = 76;
 const CONTENT_W = W - PAD * 2;
 const C = EXPORT_COLORS;
 
-// SVG <text> has no line-height — every block below picks its own baseline
-// from a "top" cursor using this fixed ratio rather than the (also fixed,
-// but different) one a browser would use for HTML, so a block's declared
-// height and its actual ink stay predictable as the cursor advances.
+// SVG <text> has no line height, so baselines come from this fixed ratio.
 function baseline(top: number, fontSize: number): number {
   return top + fontSize * 0.8;
 }
 
-/** The vertical, 1080x1920 "wrapped"-style share card — hand-rolled SVG
- * (matching MoodFace/Sparkline elsewhere) rather than an HTML node, because
- * it gets rasterized standalone (YearInReview.tsx serializes this exact
- * element to a PNG) and plain SVG shapes/text survive that trip reliably,
- * with no external stylesheet or webfont to lose along the way. This same
- * component is also the on-screen preview, scaled down — what you see is
- * what gets exported. */
+/** Pure SVG because YearInReview.tsx rasterizes it to a PNG on its own: no HTML, web fonts or
+ * external styles. */
 export function ShareCardPreview({
   data,
   moodOrder,
@@ -92,10 +84,6 @@ export function ShareCardPreview({
       </text>,
     );
 
-    // The pill sits beside the year number (not below it) so a partial year
-    // doesn't need its own extra row — every scope's headline block stays
-    // the same fixed height, which is what the rest of the card's vertical
-    // budget below is tuned against.
     if (data.isPartial) {
       const yearWidth = measureWidth(yearText, yearFs, 800);
       const pillFs = 22;

@@ -5,11 +5,9 @@ const COUNT = 5;
 
 function compareByMood(a: ScoredEntry, b: ScoredEntry, direction: 1 | -1): number {
   if (a.moodValue !== b.moodValue) return direction * (a.moodValue - b.moodValue);
-  return b.activities.length - a.activities.length; // richer context ranks first among ties
+  return b.activities.length - a.activities.length;
 }
 
-/** The best days by mood. Ties break toward the day with more logged
- * activities, since that's more useful to drill into. */
 export function getStandoutDays(
   entries: ScoredEntry[],
   monthlyMood: MonthlyMoodPoint[],

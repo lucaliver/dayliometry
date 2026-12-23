@@ -24,8 +24,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [rawEntries],
   );
 
-  // The expensive step: every analytics function here is a pure function
-  // over the scored entries, so this only re-runs when entries/order change.
   const dashboardData = useMemo<DashboardData | null>(() => {
     if (!rawEntries || !moodOrder) return null;
     const scored = applyMoodOrder(rawEntries, moodOrder);

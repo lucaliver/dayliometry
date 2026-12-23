@@ -1,7 +1,3 @@
-/** Small hand-rolled icons, kept in one place since several components each
- * need one or two. `currentColor` throughout so callers set color via
- * className, same convention as everything else that isn't mood-colored. */
-
 type IconProps = { size?: number; className?: string };
 
 export function CloseIcon({ size = 16, className }: IconProps) {

@@ -17,9 +17,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// The card is plain SVG (shapes + <text>, no HTML/foreignObject, no webfonts
-// or external images) specifically so this trip — clone, serialize, load as
-// an <img>, draw to <canvas> — rasterizes the same way in every browser.
 async function renderToPng(svg: SVGSVGElement): Promise<Blob> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
   clone.setAttribute("width", String(EXPORT_W));
@@ -27,9 +24,7 @@ async function renderToPng(svg: SVGSVGElement): Promise<Blob> {
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
 
   const svgString = new XMLSerializer().serializeToString(clone);
-  // A blob: URL, not a data: URI — activity/mood names can carry non-ASCII
-  // text (this app's own test fixtures include it), which breaks the usual
-  // btoa() data-URI trick. Blob URLs also don't taint the canvas below.
+  // A blob URL, because btoa() breaks on non-ASCII activity and mood names.
   const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
   const svgUrl = URL.createObjectURL(svgBlob);
 
@@ -61,9 +56,6 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-// Capability, not state — doesn't change mid-session, so this runs once
-// rather than on every render. Probing with a real (if empty) File is the
-// standard way to ask "can this browser's share sheet take image files."
 const canFileShare =
   typeof navigator !== "undefined" &&
   typeof navigator.canShare === "function" &&
@@ -76,7 +68,6 @@ export function YearInReview({
   scopes: YearInReviewData[];
   moodOrder: string[];
 }) {
-  // "All time" is always last in `scopes` (see analytics/yearInReview.ts).
   const [tabIndex, setTabIndex] = useState(() => scopes.length - 1);
   const [status, setStatus] = useState<"idle" | "saving" | "sharing" | "error">("idle");
   const previewRef = useRef<HTMLDivElement>(null);
