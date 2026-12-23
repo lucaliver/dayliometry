@@ -36,3 +36,11 @@ test("reads named and unnamed scales, including Daylio's 5/4 levels", () => {
     { name: "Energy", value: 2, levels: 5, label: null },
   ]);
 });
+
+test("orders same-day entries by time, in 24h and 12h exports", () => {
+  const times = (...values: string[]) =>
+    normalizeRows(values.map((time) => row({ time }))).map((e) => e.time);
+
+  expect(times("22:00", "9:05", "13:30")).toEqual(["9:05", "13:30", "22:00"]);
+  expect(times("10:00 PM", "9:05 am", "12:30 AM")).toEqual(["12:30 AM", "9:05 am", "10:00 PM"]);
+});

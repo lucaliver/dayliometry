@@ -6,6 +6,7 @@ import type {
   WordPosting,
   WordSearchResult,
 } from "../types";
+import { monthKey, monthRange } from "../lib/date";
 
 const MAX_SUGGESTIONS = 8;
 const MAX_COMPANIONS = 6;
@@ -26,26 +27,16 @@ function bump(map: Map<string, number>, key: string, by: number): void {
 }
 
 function periodKey(date: Date, granularity: "year" | "month"): string {
-  const year = date.getFullYear();
-  if (granularity === "year") return String(year);
-  return `${year}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  return granularity === "year" ? String(date.getFullYear()) : monthKey(date);
 }
 
 /** Every bucket from `first` to `last` inclusive, including ones with no
  * notes in them — a trend chart that silently skips empty months would draw
  * a gap in tracking as a smooth line. */
 function periodRange(first: Date, last: Date, granularity: "year" | "month"): string[] {
+  if (granularity === "month") return monthRange(first, last);
   const periods: string[] = [];
-  if (granularity === "year") {
-    for (let y = first.getFullYear(); y <= last.getFullYear(); y++) periods.push(String(y));
-    return periods;
-  }
-  const cursor = new Date(first.getFullYear(), first.getMonth(), 1);
-  const end = new Date(last.getFullYear(), last.getMonth(), 1);
-  while (cursor <= end) {
-    periods.push(periodKey(cursor, "month"));
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
+  for (let y = first.getFullYear(); y <= last.getFullYear(); y++) periods.push(String(y));
   return periods;
 }
 

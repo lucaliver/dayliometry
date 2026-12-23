@@ -3,6 +3,7 @@ import type { ScoredEntry } from "../types";
 import { getActivityStats } from "./activityStats";
 import { getMonthlyMood } from "./monthlyMood";
 import { getScaleStats } from "./scales";
+import { getYearInReview } from "./yearInReview";
 import { getYearOverYear } from "./yearOverYear";
 
 function entry(fullDate: string, moodValue: number, extra: Partial<ScoredEntry> = {}): ScoredEntry {
@@ -72,4 +73,61 @@ test("correlates a scale with mood", () => {
 
   expect(getScaleStats(readings((v) => v - 1))[0].moodCorrelation).toBeCloseTo(1);
   expect(getScaleStats(readings((v) => 5 - v))[0].moodCorrelation).toBeCloseTo(-1);
+});
+
+test("keeps months without entries as gaps", () => {
+  const points = getMonthlyMood([
+    entry("2024-11-10", 4),
+    entry("2025-01-10", 2),
+    entry("2025-05-10", 3),
+  ]);
+
+  expect(points.map((p) => [p.month, p.avgMood, p.movingAvg3])).toEqual([
+    ["2024-11", 4, 4],
+    ["2024-12", null, null],
+    ["2025-01", 2, 3],
+    ["2025-02", null, null],
+    ["2025-03", null, null],
+    ["2025-04", null, null],
+    ["2025-05", 3, 3],
+  ]);
+});
+
+test("measures mood change on the 1-based scale shown to the user", () => {
+  const entries = [
+    entry("2024-01-01", 1),
+    entry("2024-12-31", 1),
+    entry("2025-01-01", 2),
+    entry("2025-12-31", 2),
+  ];
+
+  // Shown as 2/5 and 3/5.
+  expect(getYearOverYear(entries)[1].avgMoodDeltaPct).toBe(50);
+  expect(getYearInReview(entries, ["0", "1", "2"])[1].avgMoodDeltaPct).toBe(50);
+});
+
+test("compares a partial year with the same period of the year before", () => {
+  const entries = [
+    entry("2024-01-10", 1, { activities: ["gym"] }),
+    entry("2024-02-10", 1),
+    entry("2024-10-10", 4, { activities: ["ski"] }),
+    entry("2024-12-31", 4),
+    entry("2025-01-10", 1, { activities: ["gym"] }),
+    entry("2025-03-01", 1),
+  ];
+
+  expect(getYearOverYear(entries)[1]).toMatchObject({
+    avgMoodDeltaPct: 0,
+    entryCountDeltaPct: 0,
+    activityDiversityDeltaPct: 0,
+  });
+  expect(getYearInReview(entries, ["0", "1", "2", "3", "4"])[1].avgMoodDeltaPct).toBe(0);
+});
+
+test("shows no change when the two years share no tracked period", () => {
+  const rows = getYearOverYear([entry("2024-11-01", 2), entry("2025-02-01", 3)]);
+  expect(rows[1].avgMoodDeltaPct).toBeNull();
+
+  const skippedYear = getYearOverYear([entry("2023-01-01", 2), entry("2025-01-01", 3)]);
+  expect(skippedYear[1].avgMoodDeltaPct).toBeNull();
 });

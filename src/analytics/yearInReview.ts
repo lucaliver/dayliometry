@@ -1,6 +1,8 @@
 import type { ScoredEntry, YearInReviewData } from "../types";
+import { groupBy, mean } from "../lib/collections";
+import { monthKey, MS_PER_DAY } from "../lib/date";
+import { getComparablePeriods, moodPctDelta } from "./yearComparison";
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const TOP_ACTIVITIES = 4;
 
 function isLeapYear(year: number): boolean {
@@ -18,9 +20,9 @@ function summarize(
   spanDays: number,
   isPartial: boolean,
   moodOrder: string[],
-  prevAvgMood: number | null,
+  avgMoodDeltaPct: number | null,
 ): YearInReviewData {
-  const avgMood = scopeEntries.reduce((a, e) => a + e.moodValue, 0) / scopeEntries.length;
+  const avgMood = mean(scopeEntries.map((e) => e.moodValue));
   const daysTracked = new Set(scopeEntries.map((e) => e.fullDate)).size;
 
   const moodCounts: Record<string, number> = Object.fromEntries(moodOrder.map((m) => [m, 0]));
@@ -59,26 +61,17 @@ function summarize(
     }
   }
 
-  const byMonth = new Map<string, number[]>();
-  for (const e of scopeEntries) {
-    const key = `${e.date.getFullYear()}-${String(e.date.getMonth() + 1).padStart(2, "0")}`;
-    if (!byMonth.has(key)) byMonth.set(key, []);
-    byMonth.get(key)!.push(e.moodValue);
-  }
+  const byMonth = groupBy(scopeEntries, (e) => monthKey(e.date));
   const monthlySparkline = Array.from(byMonth.keys())
     .sort()
-    .map((key) => {
-      const values = byMonth.get(key)!;
-      return values.reduce((a, b) => a + b, 0) / values.length;
-    });
+    .map((key) => mean(byMonth.get(key)!.map((e) => e.moodValue)));
 
   return {
     label,
     year,
     isPartial,
     avgMood,
-    avgMoodDeltaPct:
-      prevAvgMood !== null && prevAvgMood !== 0 ? ((avgMood - prevAvgMood) / prevAvgMood) * 100 : null,
+    avgMoodDeltaPct,
     entryCount: scopeEntries.length,
     daysTracked,
     spanDays,
@@ -102,25 +95,22 @@ export function getYearInReview(entries: ScoredEntry[], moodOrder: string[]): Ye
   const firstYear = overallStart.getFullYear();
   const lastYear = overallEnd.getFullYear();
 
-  const byYear = new Map<number, ScoredEntry[]>();
-  for (const e of entries) {
-    const year = e.date.getFullYear();
-    if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year)!.push(e);
-  }
+  const byYear = groupBy(entries, (e) => e.date.getFullYear());
   const years = Array.from(byYear.keys()).sort((a, b) => a - b);
 
   const results: YearInReviewData[] = [];
-  let prevAvgMood: number | null = null;
   for (const year of years) {
     const rangeStart = year === firstYear && overallStart > new Date(year, 0, 1) ? overallStart : new Date(year, 0, 1);
     const rangeEnd = year === lastYear && overallEnd < new Date(year, 11, 31) ? overallEnd : new Date(year, 11, 31);
     const spanDays = Math.round((rangeEnd.getTime() - rangeStart.getTime()) / MS_PER_DAY) + 1;
     const isPartial = spanDays < daysInYear(year);
 
-    const row = summarize(byYear.get(year)!, String(year), year, spanDays, isPartial, moodOrder, prevAvgMood);
-    results.push(row);
-    prevAvgMood = row.avgMood;
+    const comparable = getComparablePeriods(entries, year);
+    const avgMoodDeltaPct = comparable && moodPctDelta(comparable.current, comparable.previous);
+
+    results.push(
+      summarize(byYear.get(year)!, String(year), year, spanDays, isPartial, moodOrder, avgMoodDeltaPct),
+    );
   }
 
   const totalSpanDays = Math.round((overallEnd.getTime() - overallStart.getTime()) / MS_PER_DAY) + 1;

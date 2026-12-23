@@ -14,12 +14,12 @@ Comes first so every later change is checked.
 
 Write one failing test for each calculation bug before fixing it. The React keys bug does not need one.
 
-- [ ] **Extract duplicated helpers** (`monthKey`, `MS_PER_DAY`, `mean`, grouping by year) into `src/lib`. The fixes below touch the same files.
-- [ ] **Sort same-day entries by time.** `src/parser/normalizer.ts` sorts by date only, so the Mood Rollercoaster badge can report a swing backwards.
-- [ ] **Fix duplicate React keys in "Best days".** `src/components/StandoutDays.tsx` uses `fullDate` as the key, which repeats when two entries share a day.
-- [ ] **Fix inflated mood change percentages.** They are computed on the internal 0-based value but shown next to the 1-based one (3.52 to 3.57 reads +2% instead of +1%). Affects `src/analytics/yearOverYear.ts` and `src/analytics/yearInReview.ts`.
-- [ ] **Compare partial years fairly:** use the same period of the previous year, or hide the delta. Same files as the previous task.
-- [ ] **Show months without entries as gaps in "Mood over time".** `src/analytics/monthlyMood.ts` drops them; `buildByMonth` in `src/analytics/scales.ts` already handles this. Decide how the 3-month average treats them.
+- [x] **Extract duplicated helpers** (`monthKey`, `MS_PER_DAY`, `mean`, grouping by year) into `src/lib`. The fixes below touch the same files.
+- [x] **Sort same-day entries by time.** `src/parser/normalizer.ts` sorts by date only, so the Mood Rollercoaster badge can report a swing backwards.
+- [x] **Fix duplicate React keys in "Best days".** `src/components/StandoutDays.tsx` uses `fullDate` as the key, which repeats when two entries share a day.
+- [x] **Fix inflated mood change percentages.** They are computed on the internal 0-based value but shown next to the 1-based one (3.52 to 3.57 reads +2% instead of +1%). Affects `src/analytics/yearOverYear.ts` and `src/analytics/yearInReview.ts`.
+- [x] **Compare partial years fairly:** use the same period of the previous year, and hide the delta when there is none. Same files as the previous task.
+- [x] **Show months without entries as gaps in "Mood over time".** `src/analytics/monthlyMood.ts` drops them; `buildByMonth` in `src/analytics/scales.ts` already handles this. The 3-month average only counts months with entries.
 
 ## Phase 3: Code cleanup
 
@@ -32,6 +32,7 @@ No visible changes, done before new features build on this code.
 ## Phase 4: User experience
 
 - [ ] **Keep data across refreshes:** opt-in local storage, with a clear-data button. Needs the error boundary, so bad saved data cannot lock the user out.
+- [ ] **Show empty months as gaps in the share card chart too.** `monthlySparkline` in `src/analytics/yearInReview.ts` still skips them.
 - [ ] **Add in-page navigation:** the dashboard is over 6,000 px tall.
 - [ ] **Fix ARIA patterns** alongside the navigation: tabs have no tab panels, and the sections menu uses `role="menu"` around checkboxes.
 - [ ] **Filter common words out of the word cloud** ("the", "with", "that"), in more than one language.

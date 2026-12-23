@@ -1,15 +1,11 @@
 import type { MoodDistributionRow, ScoredEntry } from "../types";
+import { groupBy } from "../lib/collections";
 
 export function getMoodDistribution(
   entries: ScoredEntry[],
   moodOrder: string[],
 ): MoodDistributionRow[] {
-  const byYear = new Map<number, ScoredEntry[]>();
-  for (const e of entries) {
-    const year = e.date.getFullYear();
-    if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year)!.push(e);
-  }
+  const byYear = groupBy(entries, (e) => e.date.getFullYear());
 
   return Array.from(byYear.entries())
     .map(([year, yearEntries]) => {

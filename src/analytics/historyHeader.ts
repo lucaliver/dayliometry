@@ -1,6 +1,5 @@
 import type { HistoryHeaderData, ScoredEntry } from "../types";
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+import { MS_PER_DAY } from "../lib/date";
 
 export function getHistoryHeader(entries: ScoredEntry[]): HistoryHeaderData {
   const startDate = entries[0].date;

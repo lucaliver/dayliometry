@@ -26,7 +26,7 @@ const cellClass = "px-4 py-2.5 whitespace-nowrap";
 
 export function YearOverYear({ rows, moodOrder }: { rows: YearOverYearRow[]; moodOrder: string[] }) {
   return (
-    <Card title="Year over year" subtitle="Each year compared to the one before it">
+    <Card title="Year over year" subtitle="Each year compared to the one before it, over the same months and days when one is partial">
       {/* See ActivityHeatmap.tsx for why the rounded corner clip lives on
           an outer, non-scrolling wrapper rather than the scroll container
           itself — the sticky first column needs it there to clip cleanly. */}

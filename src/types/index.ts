@@ -45,7 +45,7 @@ export interface HistoryHeaderData {
 
 export interface MonthlyMoodPoint {
   month: string; // YYYY-MM
-  avgMood: number;
+  avgMood: number | null; // null = no entries that month
   movingAvg3: number | null;
   count: number;
   totalWords: number;
@@ -197,7 +197,7 @@ export interface YearInReviewData {
   year: number | null; // null for "All time"
   isPartial: boolean;
   avgMood: number; // 0 = worst mood, moodOrder.length - 1 = best mood
-  avgMoodDeltaPct: number | null; // vs. the previous calendar year; null for "All time" or the first year
+  avgMoodDeltaPct: number | null; // vs. the same period of the previous calendar year; null when not comparable
   entryCount: number;
   daysTracked: number;
   spanDays: number; // coverage denominator — days actually trackable in this scope (Plan.md principle 5)

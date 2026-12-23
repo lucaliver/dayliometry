@@ -3,6 +3,7 @@ import type { ScoredEntry, StandoutDaysResult } from "../types";
 import { Card } from "./Card";
 import { MoodFace } from "./MoodFace";
 import { EntryDetailDialog } from "./EntryDetailDialog";
+import { monthKey } from "../lib/date";
 import { formatDate, formatMonthYear } from "../lib/format";
 
 function DayRow({
@@ -41,8 +42,8 @@ function DayList({
 }) {
   return (
     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {entries.map((entry) => (
-        <li key={entry.fullDate}>
+      {entries.map((entry, i) => (
+        <li key={`${entry.fullDate}-${i}`}>
           <DayRow entry={entry} moodOrder={moodOrder} onSelect={onSelect} />
         </li>
       ))}
@@ -59,9 +60,7 @@ export function StandoutDays({
 }) {
   const [selected, setSelected] = useState<ScoredEntry | null>(null);
   const { bestMonth } = standoutDays;
-  const now = new Date();
-  const isCurrentMonth =
-    bestMonth?.month === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const isCurrentMonth = bestMonth?.month === monthKey(new Date());
 
   return (
     <Card title="Best days" subtitle="Your highest-mood days. Tap one for details.">

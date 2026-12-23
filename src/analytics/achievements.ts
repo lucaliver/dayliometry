@@ -1,7 +1,6 @@
 import type { Achievement, ScoredEntry } from "../types";
 import { formatDate } from "../lib/format";
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+import { minutesOfDay, MS_PER_DAY } from "../lib/date";
 
 /** Every badge below is gated on one of these. The bar is "would a person
  * find this remarkable?", not "did this ever happen?" — one stray entry
@@ -23,8 +22,8 @@ const MIN_COMPLETIONIST_ACTIVITIES = 10;
 const MIN_ENTRIES_FOR_HISTORY_BADGES = 30;
 
 function parseHour(time: string): number | null {
-  const m = /^(\d{1,2}):/.exec(time);
-  return m ? Number(m[1]) : null;
+  const minutes = minutesOfDay(time);
+  return minutes === null ? null : Math.floor(minutes / 60);
 }
 
 function dayDiff(a: string, b: string): number {

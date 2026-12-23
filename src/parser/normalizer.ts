@@ -1,5 +1,6 @@
 import type { Entry, EntryScale } from "../types";
 import type { RawDaylioRow } from "./csvParser";
+import { minutesOfDay } from "../lib/date";
 
 /** Two, not three: plenty of real words are two letters ("yt", "tv", "ok"),
  * and the search box is where someone asks for one by name. What gets shown
@@ -141,6 +142,10 @@ export function normalizeRows(rows: RawDaylioRow[]): Entry[] {
     });
   }
 
-  entries.sort((a, b) => a.date.getTime() - b.date.getTime());
+  entries.sort(
+    (a, b) =>
+      a.date.getTime() - b.date.getTime() ||
+      (minutesOfDay(a.time) ?? 0) - (minutesOfDay(b.time) ?? 0),
+  );
   return entries;
 }

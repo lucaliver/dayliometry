@@ -7,6 +7,8 @@ import type {
   ScaleWeekdayStat,
   ScoredEntry,
 } from "../types";
+import { groupBy, mean } from "../lib/collections";
+import { monthKey, monthRange } from "../lib/date";
 
 /** Daylio hangs every scale off the same five-slot ladder, whatever number
  * of levels the scale itself defines: a four-level scale lands on slots 1,
@@ -36,14 +38,6 @@ const MIN_ACTIVITY_DAYS = 8;
 const MAX_ACTIVITY_LINKS = 5;
 /** Percentage points. Under this the gap is too small to call a difference. */
 const MIN_ACTIVITY_DIFF = 8;
-
-function mean(values: number[]): number {
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-function monthKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-}
 
 /** JS weeks start on Sunday; the chart reads Monday-first. */
 function mondayFirstIndex(date: Date): number {
@@ -125,35 +119,22 @@ function buildLevelStats(
 function buildByMonth(
   readings: { entry: ScoredEntry; value: number }[],
 ): ScaleMonthPoint[] {
-  const byMonth = new Map<string, { values: number[]; moods: number[] }>();
-  for (const { entry, value } of readings) {
-    const key = monthKey(entry.date);
-    if (!byMonth.has(key)) byMonth.set(key, { values: [], moods: [] });
-    const bucket = byMonth.get(key)!;
-    bucket.values.push(value);
-    bucket.moods.push(entry.moodValue);
-  }
+  const byMonth = groupBy(readings, (r) => monthKey(r.entry.date));
   if (byMonth.size < MIN_MONTHS_FOR_TREND) return [];
 
   // Walk the calendar rather than the keys, so a month the scale went
   // unlogged shows up as a break in the line instead of vanishing.
   const first = readings[0].entry.date;
   const last = readings[readings.length - 1].entry.date;
-  const points: ScaleMonthPoint[] = [];
-  const cursor = new Date(first.getFullYear(), first.getMonth(), 1);
-  const end = new Date(last.getFullYear(), last.getMonth(), 1);
-  while (cursor <= end) {
-    const key = monthKey(cursor);
-    const bucket = byMonth.get(key);
-    points.push({
-      month: key,
-      avgValue: bucket ? mean(bucket.values) : null,
-      avgMood: bucket ? mean(bucket.moods) : null,
-      count: bucket?.values.length ?? 0,
-    });
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
-  return points;
+  return monthRange(first, last).map((month) => {
+    const logged = byMonth.get(month);
+    return {
+      month,
+      avgValue: logged ? mean(logged.map((r) => r.value)) : null,
+      avgMood: logged ? mean(logged.map((r) => r.entry.moodValue)) : null,
+      count: logged?.length ?? 0,
+    };
+  });
 }
 
 function buildByWeekday(

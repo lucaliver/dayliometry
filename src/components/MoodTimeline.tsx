@@ -50,6 +50,10 @@ export function MoodTimeline({
   const bestColor = "var(--color-accent)";
   const wordsColor = "var(--color-info)";
 
+  // A line needs two neighbouring points, so a month between empty ones would be invisible.
+  const hasMood = (i: number) => (monthlyMood[i]?.avgMood ?? null) !== null;
+  const isIsolated = (i: number) => hasMood(i) && !hasMood(i - 1) && !hasMood(i + 1);
+
   return (
     <Card
       title="Mood over time"
@@ -150,7 +154,11 @@ export function MoodTimeline({
               stroke={bestColor}
               strokeWidth={2.5}
               fill="url(#moodAreaFill)"
-              dot={false}
+              dot={({ cx, cy, index }: { cx: number; cy: number; index: number }) => (
+                <g key={index}>
+                  {isIsolated(index) && <circle cx={cx} cy={cy} r={3.5} fill={bestColor} />}
+                </g>
+              )}
             />
           </ComposedChart>
         </ResponsiveContainer>
