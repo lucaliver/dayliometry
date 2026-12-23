@@ -1,8 +1,9 @@
+import { mdiDownload, mdiShareVariant } from "@mdi/js";
 import { useRef, useState } from "react";
 import type { YearInReviewData } from "../types";
 import { Card } from "./Card";
 import { ShareCardPreview } from "./ShareCardPreview";
-import { DownloadIcon, ShareIcon } from "./icons";
+import { Icon } from "./Icon";
 import { Spinner } from "./Spinner";
 import { Tabs } from "./Tabs";
 
@@ -95,7 +96,9 @@ export function YearInReview({
     setStatus("sharing");
     try {
       const blob = await renderToPng(svg);
-      const file = new File([blob], `dayliometry-${active.year ?? "all-time"}.png`, { type: "image/png" });
+      const file = new File([blob], `dayliometry-${active.year ?? "all-time"}.png`, {
+        type: "image/png",
+      });
       try {
         await navigator.share({ files: [file] });
       } catch (err) {
@@ -112,7 +115,7 @@ export function YearInReview({
   }
 
   return (
-    <Card title="Share" subtitle="A vertical card for Instagram, Reddit, wherever.">
+    <Card section="share" subtitle="A vertical card for Instagram, Reddit, wherever.">
       <Tabs
         label="Share scope"
         tabs={scopes.map((s) => s.label)}
@@ -125,7 +128,7 @@ export function YearInReview({
         <div className="mx-auto w-full max-w-[280px]">
           <div
             ref={previewRef}
-            className="overflow-hidden rounded-2xl border border-(--color-border)"
+            className="overflow-hidden rounded-2xl"
             style={{ aspectRatio: "9 / 16" }}
           >
             <ShareCardPreview data={active} moodOrder={moodOrder} />
@@ -138,7 +141,7 @@ export function YearInReview({
             disabled={status !== "idle"}
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-(--color-accent) py-3.5 text-sm font-semibold text-black transition-transform active:scale-[0.98] active:opacity-90 disabled:opacity-60"
           >
-            {status === "saving" ? <Spinner size={18} /> : <DownloadIcon size={17} />}
+            {status === "saving" ? <Spinner size={18} /> : <Icon path={mdiDownload} />}
             Save
           </button>
 
@@ -146,9 +149,9 @@ export function YearInReview({
             <button
               onClick={() => void handleShare()}
               disabled={status !== "idle"}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full border border-(--color-border) bg-(--color-surface-2) py-3.5 text-sm font-semibold text-(--color-text-primary) transition-transform active:scale-[0.98] active:bg-(--color-border) disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-(--color-button) py-3.5 text-sm font-semibold text-(--color-text-primary) transition-transform active:scale-[0.98] active:opacity-90 disabled:opacity-60"
             >
-              {status === "sharing" ? <Spinner size={18} /> : <ShareIcon size={17} />}
+              {status === "sharing" ? <Spinner size={18} /> : <Icon path={mdiShareVariant} />}
               Share
             </button>
           )}

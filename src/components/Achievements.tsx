@@ -1,77 +1,94 @@
-import { useState, type ComponentType } from "react";
+import {
+  mdiBookOpenPageVariant,
+  mdiCalendarRemove,
+  mdiFire,
+  mdiFlag,
+  mdiMedal,
+  mdiMusicNote,
+  mdiPulse,
+  mdiSync,
+  mdiTrophy,
+  mdiWeatherNight,
+  mdiWeatherSunsetUp,
+} from "@mdi/js";
+import { useState, type CSSProperties } from "react";
 import type { Achievement } from "../types";
 import { Card } from "./Card";
+import { Icon } from "./Icon";
 import { RichTextView } from "./RichTextView";
-import { ShowMoreButton } from "./ShowMoreButton";
-import {
-  BadgeIcon,
-  BookIcon,
-  FlagIcon,
-  FlameIcon,
-  GhostIcon,
-  LoopIcon,
-  MoonIcon,
-  MusicNoteIcon,
-  SunriseIcon,
-  TrophyIcon,
-  ZigzagIcon,
-} from "./icons";
 
-const COLLAPSED_COUNT = 3;
-
-const ICONS: Record<string, ComponentType<{ size?: number; className?: string }>> = {
-  "origin-story": FlagIcon,
-  "night-owl": MoonIcon,
-  "early-bird": SunriseIcon,
-  "the-regular": FlameIcon,
-  "one-hit-wonders": MusicNoteIcon,
-  "great-disappearance": GhostIcon,
-  "groundhog-day": LoopIcon,
-  "war-and-peace": BookIcon,
-  "mood-rollercoaster": ZigzagIcon,
-  completionist: TrophyIcon,
+const ICONS: Record<string, string> = {
+  "origin-story": mdiFlag,
+  "night-owl": mdiWeatherNight,
+  "early-bird": mdiWeatherSunsetUp,
+  "the-regular": mdiFire,
+  "one-hit-wonders": mdiMusicNote,
+  "great-disappearance": mdiCalendarRemove,
+  "groundhog-day": mdiSync,
+  "war-and-peace": mdiBookOpenPageVariant,
+  "mood-rollercoaster": mdiPulse,
+  completionist: mdiTrophy,
 };
 
+const CONFETTI_COLORS = ["#13b890", "#8ecd27", "#58a6d7", "#f78b1c", "#f31e3c", "#f9c22e"];
+const CONFETTI_PIECES = 28;
+
+/** Spread by hand-made formulas, not chance, so rendering stays pure. */
+function Confetti() {
+  return (
+    <span className="pointer-events-none absolute top-1/2 left-1/2 z-10" aria-hidden>
+      {Array.from({ length: CONFETTI_PIECES }, (_, i) => {
+        const angle = (i / CONFETTI_PIECES) * 2 * Math.PI;
+        const distance = 55 + ((i * 37) % 50);
+        const style = {
+          background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          "--x": `${Math.round(Math.cos(angle) * distance)}px`,
+          "--y": `${Math.round(Math.sin(angle) * distance + 35)}px`,
+          "--turn": `${(i * 97) % 720}deg`,
+        } as CSSProperties;
+        return <span key={i} className="confetti absolute h-2.5 w-1.5 rounded-sm" style={style} />;
+      })}
+    </span>
+  );
+}
+
+function Medal({ icon }: { icon: string }) {
+  return (
+    <span className="flex h-18 w-18 items-center justify-center rounded-full bg-black">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#f9c22e] bg-linear-to-br from-[#ffe08a] to-[#d99a12] text-[#4a3200]">
+        <Icon path={icon} size={28} />
+      </span>
+    </span>
+  );
+}
+
 export function Achievements({ achievements }: { achievements: Achievement[] }) {
-  const [expanded, setExpanded] = useState(false);
-
-  if (achievements.length === 0) return null;
-
-  const hasMore = achievements.length > COLLAPSED_COUNT;
-  const visible = expanded ? achievements : achievements.slice(0, COLLAPSED_COUNT);
+  // Counts taps, so that each one starts the effect again. The first medal starts on its own.
+  const [celebrated, setCelebrated] = useState({ id: achievements[0]?.id, taps: 0 });
 
   return (
-    <Card
-      title="Special achievements"
-      subtitle="Strange patterns in your data"
-    >
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {visible.map((a) => {
-          const Icon = ICONS[a.id] ?? BadgeIcon;
-          return (
-            <li
-              key={a.id}
-              className="flex items-center gap-3 rounded-2xl border border-(--color-border) bg-(--color-surface-2) p-4"
+    <Card section="achievements" subtitle="Strange patterns in your data">
+      <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {achievements.map(({ id, title, description }) => (
+          <li key={id} className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setCelebrated(({ taps }) => ({ id, taps: taps + 1 }))}
+              aria-label={`Celebrate ${title}`}
+              className="relative shrink-0 rounded-full transition-transform active:scale-95"
             >
-              <Icon size={28} className="shrink-0 text-(--color-accent)" />
-              <div className="min-w-0">
-                <p className="font-semibold tracking-tight">{a.title}</p>
-                <p className="mt-0.5 text-sm text-(--color-text-secondary)">
-                  <RichTextView parts={a.description} />
-                </p>
-              </div>
-            </li>
-          );
-        })}
+              <Medal icon={ICONS[id] ?? mdiMedal} />
+              {celebrated.id === id && <Confetti key={celebrated.taps} />}
+            </button>
+            <div className="min-w-0">
+              <h3 className="font-bold tracking-tight">{title}</h3>
+              <p className="text-sm text-(--color-text-secondary) wrap-anywhere">
+                <RichTextView parts={description} />
+              </p>
+            </div>
+          </li>
+        ))}
       </ul>
-
-      {hasMore && (
-        <ShowMoreButton
-          expanded={expanded}
-          hiddenCount={achievements.length - COLLAPSED_COUNT}
-          onToggle={() => setExpanded((v) => !v)}
-        />
-      )}
     </Card>
   );
 }

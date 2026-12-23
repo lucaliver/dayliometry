@@ -1,14 +1,16 @@
+import { mdiTuneVariant } from "@mdi/js";
 import { useEffect, useRef, useState } from "react";
-import { SlidersIcon } from "./icons";
+import { SECTIONS, type SectionId } from "../lib/sections";
+import { IconButton } from "./IconButton";
 
 export function SectionsMenu({
   sections,
   hidden,
   onToggle,
 }: {
-  sections: { id: string; label: string }[];
-  hidden: Set<string>;
-  onToggle: (id: string) => void;
+  sections: SectionId[];
+  hidden: ReadonlySet<string>;
+  onToggle: (id: SectionId) => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -31,38 +33,34 @@ export function SectionsMenu({
 
   return (
     <div className="relative" ref={rootRef}>
-      <button
-        type="button"
+      <IconButton
+        icon={mdiTuneVariant}
+        label="Sections"
+        expanded={open}
         onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label="Sections"
-        className="flex items-center gap-1.5 rounded-full border border-(--color-border) px-3.5 py-2 text-sm text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
-      >
-        <SlidersIcon size={17} />
-        <span className="hidden sm:inline">Sections</span>
-      </button>
+      />
 
       {open && (
         <div
           role="group"
           aria-label="Toggle visible sections"
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-60 rounded-2xl border border-(--color-border) bg-(--color-surface) p-2 shadow-xl"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-40 max-h-[calc(100dvh-10rem)] w-64 overflow-y-auto rounded-2xl bg-(--color-surface-2) p-2 shadow-xl shadow-black"
         >
           <p className="px-2.5 pb-1.5 pt-1 text-sm font-medium uppercase tracking-wide text-(--color-text-tertiary)">
             Show sections
           </p>
-          {sections.map((s) => (
+          {sections.map((id) => (
             <label
-              key={s.id}
-              className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition-colors active:bg-(--color-surface-2)"
+              key={id}
+              className="flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
             >
               <input
                 type="checkbox"
-                checked={!hidden.has(s.id)}
-                onChange={() => onToggle(s.id)}
+                checked={!hidden.has(id)}
+                onChange={() => onToggle(id)}
                 className="h-4 w-4 accent-(--color-accent)"
               />
-              {s.label}
+              {SECTIONS[id].label}
             </label>
           ))}
         </div>

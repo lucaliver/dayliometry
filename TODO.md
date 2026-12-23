@@ -84,33 +84,35 @@ Steps are in order. The name comes first because the logo, share card and demo d
 
 Reference: the screenshots in `daylio_screenshots/`, kept out of the repository. Take the visual language, not the logo, illustrations or icons.
 
-- [ ] **Add test CSVs for very different users:** few and many moods, no activities or scales, 100 activities, 10 years of entries. Check every screen with each one.
-- [ ] **Measure speed before the restyle** with the 10-year file, as a reference: opening the dashboard, scrolling, changing tab.
-- [ ] **New colours** in `src/index.css`, `src/lib/theme.ts` and `src/lib/color.ts`, read from the screenshots:
+- [x] **Add test CSVs for very different users:** few and many moods, no activities or scales, 100 activities, 10 years of entries. Check every screen with each one.
+- [x] **Measure speed before the restyle** with the 10-year file, as a reference: opening the dashboard, scrolling, changing tab.
+  - Production build, phone size, CPU slowed 4 times. Before: opens in 291 ms (694 ms of long tasks in all), scrolls at 60 frames per second, tabs change in 5 to 91 ms.
+  - After: opens in 336 ms (579 ms of long tasks), same scrolling, areas change in 13 to 75 ms.
+- [x] **New colours** in `src/index.css`, `src/lib/theme.ts` and `src/lib/color.ts`, read from the screenshots:
   - background `#000000`, cards `#1d2124`, buttons `#484c4f`, dividers `#474b4e`, accent `#13b890`
   - moods: rad `#13b890`, good `#8ecd27`, meh `#58a6d7`, bad `#f78b1c`, awful `#f31e3c`
-- [ ] **Colours for any number of moods.** Blending the five colours directly gives dull greys between blue and orange, so choose the in-between shades by hand and check that neighbouring moods stay distinct.
-- [ ] **Cards and lists:** no borders, larger corners, more space, thin inset dividers between rows.
-- [ ] **Mood faces** closer to Daylio's, also in the favicon and the share card.
-- [ ] **Icons**, from an openly licensed set, must be similar to Daylio's:
+- [x] **Colours for any number of moods.** Blending the five colours directly gives dull greys between blue and orange, so choose the in-between shades by hand and check that neighbouring moods stay distinct.
+- [x] **Cards and lists:** no borders, larger corners, more space, thin inset dividers between rows.
+- [x] **Mood faces** closer to Daylio's, also in the favicon and the share card.
+- [x] **Icons**, from an openly licensed set, must be similar to Daylio's:
   - sections: a coloured disc with a dark symbol next to each title, as in Daylio's "More" screen
   - activities: outlined pills, matched by activity name, with a neutral icon when nothing matches
 
 ### 6.3 Restyle: screens
 
-- [ ] **Navigation:** a bottom bar with a highlighted pill on phones, the top bar on larger screens. Group the sections into a few areas, such as Overview, Moods, Activities, Notes and Share, leaving room for the new features.
-- [ ] **Upload and mood confirmation screens**, with the mood faces as the main element.
-- [ ] **Entry detail like a Daylio entry:** large face, date, mood name in its colour, time on the right, activity pills below.
-- [ ] **Achievements as medals**, with a short confetti effect that respects reduced motion.
+- [x] **Navigation:** a bottom bar with a highlighted pill on phones, the top bar on larger screens. Group the sections into a few areas, such as Overview, Moods, Activities, Notes and Share, leaving room for the new features.
+- [x] **Upload and mood confirmation screens**, with the mood faces as the main element.
+- [x] **Entry detail like a Daylio entry:** large face, date, mood name in its colour, time on the right, activity pills below.
+- [x] **Achievements as medals**, with a short confetti effect that respects reduced motion.
 
 ### 6.4 Features: activities and patterns
 
 The main gap compared with other projects.
 
-- [ ] **Activities and mood:** which activities go with better or worse days, with the number of days behind each. Wording must not suggest a cause.
-- [ ] **Next-day effects:** how mood compares the day after an activity, such as the day after sport. Only count consecutive tracked days, and reuse the minimum samples of the task above.
-- [ ] **Activity page:** selecting an activity anywhere shows its trend, moods, next-day effect and the activities it goes with.
-- [ ] **Better insights:** rank them by how strong the pattern is, include the two analyses above, and drop weak ones such as "headache" as a consistent habit.
+- [x] **Activities and mood:** which activities go with better or worse days, with the number of days behind each. Wording must not suggest a cause.
+- [x] **Next-day effects:** how mood compares the day after an activity, such as the day after sport. Only count consecutive tracked days, and reuse the minimum samples of the task above.
+- [x] **Activity page:** selecting an activity anywhere shows its trend, moods, next-day effect and the activities it goes with.
+- [x] **Better insights:** rank them by how strong the pattern is, include the two analyses above, and drop weak ones such as "headache" as a consistent habit.
 
 ## Later
 

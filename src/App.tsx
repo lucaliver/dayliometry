@@ -52,7 +52,7 @@ function AppError() {
             clearSavedData();
             window.location.reload();
           }}
-          className="rounded-full border border-(--color-border) px-6 py-3 font-medium"
+          className="rounded-full bg-(--color-button) px-6 py-3 font-medium"
         >
           Start again
         </button>

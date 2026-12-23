@@ -1,106 +1,65 @@
 import { moodColor } from "../lib/color";
 
+const INK = "#16191b";
+const line = {
+  stroke: INK,
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  fill: "none",
+} as const;
+
 const DOT_EYES = (
   <>
-    <circle cx="8.3" cy="10" r="1.15" fill="rgba(0,0,0,0.45)" />
-    <circle cx="15.7" cy="10" r="1.15" fill="rgba(0,0,0,0.45)" />
+    <circle cx="8.2" cy="10.2" r="1.35" fill={INK} />
+    <circle cx="15.8" cy="10.2" r="1.35" fill={INK} />
   </>
 );
 
-const HAPPY_EYES = (
+/** Worst to best. */
+const EXPRESSIONS = [
   <>
-    <path d="M 6.6 9.7 Q 8.3 7.7 10 9.7" stroke="rgba(0,0,0,0.45)" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-    <path d="M 14 9.7 Q 15.7 7.7 17.4 9.7" stroke="rgba(0,0,0,0.45)" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-  </>
-);
-
-const WORRIED_BROWS = (
+    <path d="M6.6 8.2 9.6 10 6.6 11.8M17.4 8.2 14.4 10 17.4 11.8" {...line} />
+    <path d="M7.8 17Q12 12.8 16.2 17" {...line} />
+  </>,
   <>
-    <path d="M 6.2 7.5 L 9.8 9" stroke="rgba(0,0,0,0.45)" strokeWidth="1.1" strokeLinecap="round" />
-    <path d="M 14.2 9 L 17.8 7.5" stroke="rgba(0,0,0,0.45)" strokeWidth="1.1" strokeLinecap="round" />
-  </>
-);
+    <path d="M6.2 8.3 9.4 7M17.8 8.3 14.6 7" {...line} strokeWidth={1.2} />
+    <circle cx="8.2" cy="10.9" r="1.3" fill={INK} />
+    <circle cx="15.8" cy="10.9" r="1.3" fill={INK} />
+    <path d="M8.2 16.6Q12 13.6 15.8 16.6" {...line} />
+  </>,
+  <>
+    {DOT_EYES}
+    <path d="M8.2 15.4H15.8" {...line} />
+  </>,
+  <>
+    {DOT_EYES}
+    <path d="M7.6 14.4Q12 18.2 16.4 14.4" {...line} />
+  </>,
+  <>
+    <path d="M6.4 10.6Q8.2 7.8 10 10.6M14 10.6Q15.8 7.8 17.6 10.6" {...line} />
+    <path d="M6.8 13.6H17.2Q16.6 18.9 12 18.9T6.8 13.6Z" fill={INK} />
+  </>,
+];
 
-function Expression({ bucket }: { bucket: 0 | 1 | 2 | 3 | 4 }) {
-  switch (bucket) {
-    case 0: // awful
-      return (
-        <>
-          {WORRIED_BROWS}
-          {DOT_EYES}
-          <path
-            d="M 7.5 16.3 Q 12 13.3 16.5 16.3"
-            stroke="rgba(0,0,0,0.45)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </>
-      );
-    case 1: // bad
-      return (
-        <>
-          {DOT_EYES}
-          <path
-            d="M 8 16 Q 12 13.8 16 16"
-            stroke="rgba(0,0,0,0.45)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </>
-      );
-    case 2: // meh
-      return (
-        <>
-          {DOT_EYES}
-          <line x1="8.3" y1="15.5" x2="15.7" y2="15.5" stroke="rgba(0,0,0,0.45)" strokeWidth="1.4" strokeLinecap="round" />
-        </>
-      );
-    case 3: // good
-      return (
-        <>
-          {DOT_EYES}
-          <path
-            d="M 8 15 Q 12 17.3 16 15"
-            stroke="rgba(0,0,0,0.45)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </>
-      );
-    case 4: // rad
-      return (
-        <>
-          {HAPPY_EYES}
-          <path
-            d="M 7.4 14.6 Q 12 14.8 16.6 14.6 Q 16 19.2 12 19.2 Q 8 19.2 7.4 14.6 Z"
-            fill="rgba(0,0,0,0.45)"
-          />
-        </>
-      );
-  }
-}
-
-/** Expressions fall into five buckets, colours interpolate, so scales of any length work. */
+/** Five expressions and as many colours as there are moods, so scales of any length work. */
 export function MoodFace({
   index,
   total,
   size = 22,
+  className = "shrink-0",
 }: {
   index: number;
   total: number;
   size?: number;
+  className?: string;
 }) {
-  const t = total > 1 ? index / (total - 1) : 1; // 0 = worst, 1 = best
-  const bucket = Math.round(t * 4) as 0 | 1 | 2 | 3 | 4;
-  const fill = moodColor(index, total);
+  const position = total > 1 ? Math.min(1, Math.max(0, index / (total - 1))) : 1;
 
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="11" fill={fill} />
-      <Expression bucket={bucket} />
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
+      <circle cx="12" cy="12" r="11.5" fill={moodColor(index, total)} />
+      {EXPRESSIONS[Math.round(position * (EXPRESSIONS.length - 1))]}
     </svg>
   );
 }

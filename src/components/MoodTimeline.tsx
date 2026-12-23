@@ -14,6 +14,7 @@ import {
 import type { MonthlyMoodPoint, YearlyMoodReference } from "../types";
 import { Card } from "./Card";
 import { MoodFace } from "./MoodFace";
+import { TOOLTIP_STYLE } from "../lib/chart";
 import { formatMonthShort } from "../lib/format";
 
 function MoodAxisTick({
@@ -30,7 +31,8 @@ function MoodAxisTick({
   if (x === undefined || y === undefined || !payload) return null;
   const index = Math.round(payload.value);
   if (index < 0 || index >= moodOrder.length) return null;
-  const size = 22;
+  // The axis is about 240 px tall, whatever the number of moods.
+  const size = Math.min(22, Math.max(14, Math.floor(240 / moodOrder.length)));
   return (
     <g transform={`translate(${Math.max(0, x - size)}, ${y - size / 2})`}>
       <MoodFace index={index} total={moodOrder.length} size={size} />
@@ -56,7 +58,7 @@ export function MoodTimeline({
 
   return (
     <Card
-      title="Mood over time"
+      section="timeline"
       subtitle="Monthly average mood, with a 3-month moving average and words written per month"
     >
       <div className="h-80 w-full">
@@ -81,6 +83,7 @@ export function MoodTimeline({
               yAxisId="mood"
               domain={[0, moodOrder.length - 1]}
               ticks={moodOrder.map((_, i) => i)}
+              interval="preserveStartEnd"
               tick={<MoodAxisTick moodOrder={moodOrder} />}
               axisLine={false}
               tickLine={false}
@@ -98,11 +101,7 @@ export function MoodTimeline({
             <Tooltip
               itemSorter={() => 0}
               wrapperStyle={{ zIndex: 1 }}
-              contentStyle={{
-                background: "var(--color-surface-2)",
-                border: "1px solid var(--color-border)",
-                borderRadius: 12,
-              }}
+              contentStyle={TOOLTIP_STYLE}
               labelStyle={{ color: "var(--color-text-primary)" }}
               formatter={(value, name) =>
                 name === "Words written"
@@ -116,21 +115,28 @@ export function MoodTimeline({
               iconType="circle"
               iconSize={8}
             />
-            {yearlyReferences.map((ref) => (
-              <ReferenceLine
-                key={ref.year}
-                yAxisId="mood"
-                y={ref.avgMood}
-                stroke="var(--color-text-tertiary)"
-                strokeDasharray="4 4"
-                label={{
-                  value: String(ref.year),
-                  position: "insideTopLeft",
-                  fill: "var(--color-text-tertiary)",
-                  fontSize: 10,
-                }}
-              />
-            ))}
+            {/* Only as wide as its year: full lines overlap after a few years. */}
+            {yearlyReferences.map((ref) => {
+              const months = monthlyMood.filter((m) => m.month.startsWith(String(ref.year)));
+              return (
+                <ReferenceLine
+                  key={ref.year}
+                  yAxisId="mood"
+                  segment={[
+                    { x: months[0].month, y: ref.avgMood },
+                    { x: months[months.length - 1].month, y: ref.avgMood },
+                  ]}
+                  stroke="var(--color-text-tertiary)"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: String(ref.year),
+                    position: "insideTopLeft",
+                    fill: "var(--color-text-tertiary)",
+                    fontSize: 11,
+                  }}
+                />
+              );
+            })}
             <Bar
               yAxisId="words"
               dataKey="totalWords"
@@ -138,7 +144,8 @@ export function MoodTimeline({
               fill={wordsColor}
               fillOpacity={0.28}
               radius={[3, 3, 0, 0]}
-              barSize={10}
+              maxBarSize={10}
+              isAnimationActive={false}
             />
             <Line
               yAxisId="mood"
@@ -148,6 +155,7 @@ export function MoodTimeline({
               stroke="var(--color-text-tertiary)"
               strokeWidth={1.25}
               dot={false}
+              isAnimationActive={false}
             />
             <Area
               yAxisId="mood"
@@ -157,6 +165,7 @@ export function MoodTimeline({
               stroke={bestColor}
               strokeWidth={2.5}
               fill="url(#moodAreaFill)"
+              isAnimationActive={false}
               dot={({ cx, cy, index }) => (
                 <g key={index}>
                   {isIsolated(index) && <circle cx={cx} cy={cy} r={3.5} fill={bestColor} />}

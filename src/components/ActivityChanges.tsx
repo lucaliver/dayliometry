@@ -1,29 +1,37 @@
 import { useState } from "react";
 import type { ActivityYearStat } from "../types";
+import { ActivityIcon } from "./ActivityPill";
+import { useOpenActivity } from "./activityContext";
 import { Card } from "./Card";
 import { Sparkline } from "./Sparkline";
 import { Tabs } from "./Tabs";
 
 function ActivityList({ items, color }: { items: ActivityYearStat[]; color: string }) {
+  const openActivity = useOpenActivity();
   if (items.length === 0) {
     return <p className="text-sm text-(--color-text-secondary)">Not enough data yet.</p>;
   }
   return (
-    <ul className="space-y-2">
+    <ul>
       {items.map((a) => (
         <li
           key={a.activity}
-          className="flex items-center justify-between gap-3 rounded-xl bg-(--color-surface-2) px-3 py-2.5"
+          className="border-b border-(--color-border)/60 last:border-transparent"
         >
-          <span className="truncate text-sm">{a.activity}</span>
-          <div className="flex items-center gap-3">
-            <Sparkline values={a.byYear.map((y) => y.pctDays)} color={color} />
-            <span className="w-14 text-right text-sm font-semibold" style={{ color }}>
+          <button
+            type="button"
+            onClick={() => openActivity(a.activity)}
+            className="flex w-full items-center gap-3 rounded-xl px-1 py-3 text-left transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2)"
+          >
+            <ActivityIcon activity={a.activity} size={22} />
+            <span className="min-w-0 flex-1 truncate">{a.activity}</span>
+            <Sparkline values={a.byYear.map((y) => y.pctDays)} color={color} width={64} />
+            <span className="w-12 shrink-0 text-right text-sm font-semibold" style={{ color }}>
               {/* Rounded first to avoid "-0%". */}
               {Math.round(a.trend) > 0 ? "+" : ""}
               {Math.round(a.trend)}%
             </span>
-          </div>
+          </button>
         </li>
       ))}
     </ul>
@@ -49,7 +57,7 @@ export function ActivityChanges({ stats }: { stats: ActivityYearStat[] }) {
 
   return (
     <Card
-      title="Activity changes"
+      section="activityChanges"
       subtitle="Biggest movers by % of tracked days, first year vs. last year"
     >
       <Tabs

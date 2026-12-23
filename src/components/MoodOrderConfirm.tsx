@@ -1,8 +1,10 @@
+import { mdiChevronDown, mdiChevronUp, mdiDrag } from "@mdi/js";
 import { useState } from "react";
 import { inferMoodOrder } from "../parser/moodInference";
 import { useData } from "../data/useData";
+import { moodColor } from "../lib/color";
 import { MoodFace } from "./MoodFace";
-import { ChevronDownIcon, ChevronUpIcon, GripIcon } from "./icons";
+import { Icon } from "./Icon";
 
 export function MoodOrderConfirm() {
   const { rawEntries, storageStatus, confirmMoodOrder } = useData();
@@ -37,15 +39,15 @@ export function MoodOrderConfirm() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center p-5">
-      <div className="w-full max-w-md animate-fade-in-up">
-        <h2 className="mb-2 text-2xl font-extrabold tracking-tight">Confirm your mood scale</h2>
-        <p className="mb-6 text-sm text-(--color-text-secondary)">
-          We guessed this order from best to worst. <br />
-          If it's wrong, use the arrows below or drag and drop.
+    <div className="flex min-h-dvh items-center justify-center px-4 pt-8">
+      <main className="w-full max-w-md animate-fade-in-up">
+        <h1 className="mb-2 text-center text-3xl font-extrabold tracking-tight">Your moods</h1>
+        <p className="mb-6 text-center text-(--color-text-secondary)">
+          Are they in order, from best to worst? <br />
+          If not, use the arrows or drag them.
         </p>
 
-        <ul className="mb-6 flex flex-col gap-2">
+        <ul className="mb-6 rounded-3xl bg-(--color-surface) px-3 py-2">
           {order.map((mood, i) => (
             <li
               key={mood}
@@ -56,45 +58,55 @@ export function MoodOrderConfirm() {
                 moveTo(i);
               }}
               onDragEnd={() => setDragIndex(null)}
-              className="flex cursor-grab items-center gap-3 rounded-2xl border border-(--color-border) bg-(--color-surface) py-3 pl-2.5 pr-3 transition-opacity active:cursor-grabbing"
+              className="group flex cursor-grab items-center gap-3.5 transition-opacity active:cursor-grabbing"
               style={{ opacity: dragIndex === i ? 0.5 : 1 }}
             >
-              <GripIcon size={16} className="shrink-0 text-(--color-text-tertiary)" />
-              <MoodFace index={order.length - 1 - i} total={order.length} size={26} />
-              <span className="flex-1 font-medium">{mood}</span>
-              <span className="text-sm text-(--color-text-tertiary)">
-                {i === 0 ? "best" : i === order.length - 1 ? "worst" : ""}
-              </span>
-              <div className="flex flex-col">
+              <MoodFace index={order.length - 1 - i} total={order.length} size={48} />
+              <div className="flex min-w-0 flex-1 items-center gap-1 border-b border-(--color-border)/60 py-2.5 group-last:border-transparent">
+                <span className="min-w-0 flex-1">
+                  <span
+                    className="block text-lg leading-tight font-bold wrap-anywhere"
+                    style={{ color: moodColor(order.length - 1 - i, order.length) }}
+                  >
+                    {mood}
+                  </span>
+                  <span className="text-sm text-(--color-text-tertiary)">
+                    {i === 0 ? "Best" : i === order.length - 1 ? "Worst" : ""}
+                  </span>
+                </span>
                 <button
                   type="button"
                   onClick={() => moveBy(i, -1)}
                   disabled={i === 0}
                   aria-label={`Move ${mood} up`}
-                  className="flex h-6 w-6 items-center justify-center rounded text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2) disabled:opacity-25"
+                  className="flex h-11 w-10 items-center justify-center rounded-full text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2) disabled:opacity-25"
                 >
-                  <ChevronUpIcon size={14} />
+                  <Icon path={mdiChevronUp} size={24} />
                 </button>
                 <button
                   type="button"
                   onClick={() => moveBy(i, 1)}
                   disabled={i === order.length - 1}
                   aria-label={`Move ${mood} down`}
-                  className="flex h-6 w-6 items-center justify-center rounded text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2) disabled:opacity-25"
+                  className="flex h-11 w-10 items-center justify-center rounded-full text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2) disabled:opacity-25"
                 >
-                  <ChevronDownIcon size={14} />
+                  <Icon path={mdiChevronDown} size={24} />
                 </button>
+                <Icon
+                  path={mdiDrag}
+                  className="hidden shrink-0 text-(--color-text-tertiary) sm:block"
+                />
               </div>
             </li>
           ))}
         </ul>
 
-        <label className="mb-6 flex cursor-pointer items-start gap-3 text-sm">
+        <label className="mb-4 flex cursor-pointer items-start gap-3 px-3 text-sm">
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-(--color-accent)"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-(--color-accent)"
           />
           <span>
             Remember my data in this browser
@@ -104,13 +116,17 @@ export function MoodOrderConfirm() {
           </span>
         </label>
 
-        <button
-          onClick={() => confirmMoodOrder([...order].reverse(), remember)}
-          className="w-full rounded-full bg-(--color-accent) py-3.5 font-medium text-black transition-transform active:scale-[0.98] active:opacity-90"
-        >
-          Confirm
-        </button>
-      </div>
+        {/* Stays in reach under a long list. */}
+        <div className="sticky bottom-0 bg-linear-to-t from-(--color-bg) from-70% to-transparent pt-6 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+          <button
+            type="button"
+            onClick={() => confirmMoodOrder([...order].reverse(), remember)}
+            className="w-full rounded-full bg-(--color-accent) py-3.5 font-semibold text-black transition-transform active:scale-[0.98] active:opacity-90"
+          >
+            Confirm
+          </button>
+        </div>
+      </main>
     </div>
   );
 }

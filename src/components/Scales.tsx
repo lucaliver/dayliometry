@@ -10,10 +10,12 @@ import {
   YAxis,
 } from "recharts";
 import type { ScaleActivityLink, ScaleStat } from "../types";
-import { Card } from "./Card";
+import { ActivityPill } from "./ActivityPill";
+import { Card, CardPart } from "./Card";
 import { MoodFace } from "./MoodFace";
 import { ShowMoreButton } from "./ShowMoreButton";
 import { Tabs } from "./Tabs";
+import { TOOLTIP_STYLE } from "../lib/chart";
 import { moodColor } from "../lib/color";
 import { formatDate, formatMonthShort } from "../lib/format";
 
@@ -42,29 +44,15 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint: 
   );
 }
 
-function SubHeading({ title, note }: { title: string; note: string }) {
-  return (
-    <>
-      <h3 className="text-sm font-semibold text-(--color-text-secondary)">{title}</h3>
-      <p className="mb-3 text-sm text-(--color-text-tertiary)">{note}</p>
-    </>
-  );
-}
-
 function ActivityChips({ links, color }: { links: ScaleActivityLink[]; color: string }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {links.map((link) => (
-        <span
+        <ActivityPill
           key={link.activity}
-          className="rounded-full bg-(--color-surface-2) px-2.5 py-1 text-sm"
-          title={`${Math.round(link.highPct)}% of high days vs ${Math.round(link.lowPct)}% of low days`}
-        >
-          {link.activity}{" "}
-          <span className="font-semibold" style={{ color }}>
-            +{Math.round(Math.abs(link.diff))}%
-          </span>
-        </span>
+          activity={link.activity}
+          detail={<span style={{ color }}>+{Math.round(Math.abs(link.diff))}%</span>}
+        />
       ))}
     </div>
   );
@@ -121,11 +109,10 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
         />
       </div>
 
-      <div className="mt-6 border-t border-(--color-border) pt-4">
-        <SubHeading
-          title="Mood by level"
-          note={`Bar length is how often you logged the level, colour is the average mood on those days (${displayMood(scale.baselineAvgMood)} across all of them)`}
-        />
+      <CardPart
+        title="Mood by level"
+        note={`Bar length is how often you logged the level, colour is the average mood on those days (${displayMood(scale.baselineAvgMood)} across all of them)`}
+      >
         <ul className="space-y-3">
           {levelsDesc.map((level) => (
             <li key={level.value} className="space-y-1.5">
@@ -137,11 +124,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1.5">
-                  <MoodFace
-                    index={Math.round(level.avgMood)}
-                    total={moodOrder.length}
-                    size={18}
-                  />
+                  <MoodFace index={Math.round(level.avgMood)} total={moodOrder.length} size={18} />
                   <span className="text-sm font-semibold">{displayMood(level.avgMood)}</span>
                 </span>
               </div>
@@ -162,14 +145,13 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
             </li>
           ))}
         </ul>
-      </div>
+      </CardPart>
 
       {expanded && scale.byMonth.length > 0 && (
-        <div className="mt-6 border-t border-(--color-border) pt-4">
-          <SubHeading
-            title="Over time"
-            note="Monthly average, next to the mood logged on those same entries"
-          />
+        <CardPart
+          title="Over time"
+          note="Monthly average, next to the mood logged on those same entries"
+        >
           <div className="h-64 w-full">
             <ResponsiveContainer>
               <ComposedChart data={scale.byMonth} margin={{ left: 0, right: 0, top: 4 }}>
@@ -200,6 +182,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   orientation="right"
                   domain={[0, moodOrder.length - 1]}
                   ticks={moodOrder.map((_, i) => i)}
+                  interval="preserveStartEnd"
                   tickFormatter={(v: number) => String(v + 1)}
                   tick={{ fill: "var(--color-text-tertiary)", fontSize: 11 }}
                   axisLine={false}
@@ -209,11 +192,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                 <Tooltip
                   itemSorter={() => 0}
                   wrapperStyle={{ zIndex: 1 }}
-                  contentStyle={{
-                    background: "var(--color-surface-2)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: 12,
-                  }}
+                  contentStyle={TOOLTIP_STYLE}
                   labelStyle={{ color: "var(--color-text-primary)" }}
                   labelFormatter={(month) => formatMonthShort(String(month))}
                   formatter={(value, name) =>
@@ -238,6 +217,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   strokeWidth={1.25}
                   strokeDasharray="4 3"
                   dot={false}
+                  isAnimationActive={false}
                 />
                 <Line
                   yAxisId="scale"
@@ -247,16 +227,16 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   stroke="var(--color-accent)"
                   strokeWidth={2.5}
                   dot={{ r: 2.5, strokeWidth: 0, fill: "var(--color-accent)" }}
+                  isAnimationActive={false}
                 />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </CardPart>
       )}
 
       {expanded && scale.byWeekday.length > 0 && (
-        <div className="mt-6 border-t border-(--color-border) pt-4">
-          <SubHeading title="By weekday" note={`Average out of ${scale.ladderMax}`} />
+        <CardPart title="By weekday" note={`Average out of ${scale.ladderMax}`}>
           <ul className="space-y-2">
             {scale.byWeekday.map((day) => (
               <li key={day.dayIndex} className="flex items-center gap-2.5">
@@ -283,15 +263,14 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
               </li>
             ))}
           </ul>
-        </div>
+        </CardPart>
       )}
 
       {expanded && scale.contrast && (
-        <div className="mt-6 border-t border-(--color-border) pt-4">
-          <SubHeading
-            title="High days vs low days"
-            note="Activities you logged more often on one side of the scale than the other"
-          />
+        <CardPart
+          title="High days vs low days"
+          note="Activities you logged more often on one side of the scale than the other"
+        >
           <div className="space-y-4">
             {scale.contrast.moreOnHigh.length > 0 && (
               <div>
@@ -301,10 +280,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                     {scale.contrast.highDays} days
                   </span>
                 </p>
-                <ActivityChips
-                  links={scale.contrast.moreOnHigh}
-                  color="var(--color-accent)"
-                />
+                <ActivityChips links={scale.contrast.moreOnHigh} color="var(--color-accent)" />
               </div>
             )}
             {scale.contrast.moreOnLow.length > 0 && (
@@ -315,14 +291,11 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                     {scale.contrast.lowDays} days
                   </span>
                 </p>
-                <ActivityChips
-                  links={scale.contrast.moreOnLow}
-                  color="var(--color-negative)"
-                />
+                <ActivityChips links={scale.contrast.moreOnLow} color="var(--color-negative)" />
               </div>
             )}
           </div>
-        </div>
+        </CardPart>
       )}
 
       {collapsedBlocks > 0 && (
@@ -346,7 +319,7 @@ export function Scales({ scales, moodOrder }: { scales: ScaleStat[]; moodOrder: 
 
   return (
     <Card
-      title="Scales"
+      section="scales"
       subtitle="Your scales and how their value correlates to moods and activities"
     >
       {scales.length > 1 ? (

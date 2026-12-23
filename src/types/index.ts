@@ -22,6 +22,59 @@ export interface ScoredEntry extends Entry {
   moodValue: number; // 0 = worst mood, moodOrder.length - 1 = best mood
 }
 
+/** All the entries of a day together. */
+export interface TrackedDay {
+  date: Date;
+  number: number; // consecutive days have consecutive numbers
+  month: string; // YYYY-MM
+  avgMood: number;
+  activities: Set<string>;
+}
+
+export interface MoodDifference {
+  difference: number; // in moods, against the other tracked days of the same months
+  days: number;
+  strength: number; // standard errors from zero
+  isClear: boolean; // unlikely to be chance
+}
+
+/** Null with too few days to compare. */
+export interface ActivityLink {
+  activity: string;
+  sameDay: MoodDifference | null;
+  nextDay: MoodDifference | null;
+}
+
+export interface ActivityDetail {
+  activity: string;
+  daysWithIt: number;
+  pctDays: number;
+  firstDate: Date;
+  lastDate: Date;
+  trend: {
+    unit: "year" | "month";
+    periods: { period: string; pctDays: number | null }[]; // null = nothing tracked
+  };
+  moods: { mood: string; pct: number; pctOthers: number | null }[]; // worst -> best
+  companions: { activity: string; pctDays: number; pctOthers: number; strength: number }[];
+}
+
+export interface Insight {
+  kind:
+    | "better"
+    | "worse"
+    | "nextDay"
+    | "rising"
+    | "fading"
+    | "habit"
+    | "bestYear"
+    | "logging"
+    | "scale"
+    | "anniversary";
+  text: RichText;
+  activity?: string;
+}
+
 export interface HistoryHeaderData {
   startDate: Date;
   endDate: Date;
@@ -253,5 +306,8 @@ export interface DashboardData {
   notesAnalysis: NotesAnalysisScope[];
   noteSearch: NoteSearchIndex;
   yearInReview: YearInReviewData[];
-  insights: RichText[];
+  insights: Insight[];
+  entries: ScoredEntry[];
+  days: TrackedDay[];
+  activityLinks: ActivityLink[];
 }

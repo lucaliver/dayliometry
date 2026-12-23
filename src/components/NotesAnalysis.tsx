@@ -1,7 +1,7 @@
 import { Wordcloud } from "@visx/wordcloud";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { NoteSearchIndex, NotesAnalysisScope, WordFrequency } from "../types";
-import { Card } from "./Card";
+import { Card, CardPart } from "./Card";
 import { MoodFace } from "./MoodFace";
 import { NoteWordSearch } from "./NoteWordSearch";
 import { Tabs } from "./Tabs";
@@ -10,14 +10,7 @@ const MIN_FONT = 13;
 const MAX_FONT = 64;
 const CLOUD_FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
-const CLOUD_COLORS = [
-  "#34c471",
-  "#5b9bf5",
-  "#a78bfa",
-  "#2dd4bf",
-  "#f0b93a",
-  "#f472b6",
-];
+const CLOUD_COLORS = ["#13b890", "#8ecd27", "#58a6d7", "#c98be6", "#f9c22e", "#f78b1c"];
 
 function hashString(s: string): number {
   let h = 0;
@@ -80,11 +73,7 @@ function WordCloud({
   const rotateAccessor = useMemo(() => (datum: { text: string }) => rotationFor(datum.text), []);
 
   if (words.length === 0) {
-    return (
-      <p className="text-sm text-(--color-text-secondary)">
-        No words to show here yet.
-      </p>
-    );
+    return <p className="text-sm text-(--color-text-secondary)">No words to show here yet.</p>;
   }
 
   // A single image for assistive tech: the search suggestions already reach every word by keyboard.
@@ -161,13 +150,13 @@ export function NotesAnalysis({
 
   return (
     <Card
-      title="Notes"
+      section="notes"
       subtitle={
         hasSearch ? "Search a word, or see the ones you write most" : "The words you write most"
       }
     >
       {hasSearch && (
-        <div ref={searchRef} className="mb-6 scroll-mt-32">
+        <div ref={searchRef} className="mb-6 scroll-mt-24">
           <NoteWordSearch
             index={searchIndex}
             query={query}
@@ -195,22 +184,18 @@ export function NotesAnalysis({
         )}
 
         {moodsWithWords.length > 0 && (
-          <div className="mt-6 border-t border-(--color-border) pt-4">
-            <h3 className="text-sm font-semibold text-(--color-text-secondary)">Words by mood</h3>
-            <p className="mb-3 text-sm text-(--color-text-tertiary)">
-              Words that show up more than usual for each mood 
-            </p>
+          <CardPart title="Words by mood" note="Words that show up more than usual for each mood">
             <ul className="space-y-2.5">
               {moodsWithWords.map(({ mood, words }) => (
-                <li key={mood} className="flex items-start gap-2.5">
-                  <MoodFace index={moodIndex.get(mood) ?? 0} total={moodOrder.length} size={20} />
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <li key={mood} className="flex items-start gap-3">
+                  <MoodFace index={moodIndex.get(mood) ?? 0} total={moodOrder.length} size={32} />
+                  <div className="flex flex-wrap gap-1.5">
                     {words.map((w) => (
                       <button
                         key={w}
                         type="button"
                         onClick={() => searchFor(w)}
-                        className="rounded-full bg-(--color-surface-2) px-2.5 py-0.5 text-sm transition-colors active:bg-(--color-border)"
+                        className="rounded-full bg-(--color-surface-2) px-3 py-1.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
                       >
                         {w}
                       </button>
@@ -219,22 +204,19 @@ export function NotesAnalysis({
                 </li>
               ))}
             </ul>
-          </div>
+          </CardPart>
         )}
 
         {active.entriesWithNotes > 0 && (
-          <div className="mt-6 border-t border-(--color-border) pt-4">
-            <h3 className="text-sm font-semibold text-(--color-text-secondary)">
-              Note length by mood
-            </h3>
-            <p className="mb-3 text-sm text-(--color-text-tertiary)">
-              Avg number of words per note
-            </p>
+          <CardPart title="Note length by mood" note="Avg number of words per note">
             <ul className="space-y-2">
               {lengthByMoodDesc.map(({ mood, avgWords }) => (
                 <li key={mood} className="flex items-center gap-2.5">
-                  <MoodFace index={moodIndex.get(mood) ?? 0} total={moodOrder.length} size={18} />
-                  <span className="w-20 shrink-0 truncate text-sm text-(--color-text-secondary)">
+                  <MoodFace index={moodIndex.get(mood) ?? 0} total={moodOrder.length} size={24} />
+                  <span
+                    title={mood}
+                    className="w-20 shrink-0 truncate text-sm text-(--color-text-secondary)"
+                  >
                     {mood}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-(--color-surface-2)">
@@ -249,7 +231,7 @@ export function NotesAnalysis({
                 </li>
               ))}
             </ul>
-          </div>
+          </CardPart>
         )}
       </Tabs>
     </Card>

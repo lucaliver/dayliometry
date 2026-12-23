@@ -1,26 +1,33 @@
-import { useEffect, useState } from "react";
+import { mdiUpload } from "@mdi/js";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useData } from "../data/useData";
-import { HistoryHeader } from "../components/HistoryHeader";
-import { MoodTimeline } from "../components/MoodTimeline";
-import { YearOverYear } from "../components/YearOverYear";
 import { ActivityChanges } from "../components/ActivityChanges";
+import { ActivityDialog } from "../components/ActivityDialog";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
-import { MoodDistribution } from "../components/MoodDistribution";
-import { StandoutDays } from "../components/StandoutDays";
-import { Scales } from "../components/Scales";
-import { NotesAnalysis } from "../components/NotesAnalysis";
-import { YearInReview } from "../components/YearInReview";
+import { ActivityMood } from "../components/ActivityMood";
 import { Achievements } from "../components/Achievements";
-import { KeyInsights } from "../components/KeyInsights";
+import { AreaNav } from "../components/AreaNav";
 import { Card } from "../components/Card";
 import { ErrorBoundary } from "../components/ErrorBoundary";
+import { HistoryHeader } from "../components/HistoryHeader";
+import { IconButton } from "../components/IconButton";
+import { KeyInsights } from "../components/KeyInsights";
+import { Logo } from "../components/Logo";
+import { MoodDistribution } from "../components/MoodDistribution";
+import { MoodTimeline } from "../components/MoodTimeline";
+import { NotesAnalysis } from "../components/NotesAnalysis";
 import { Reveal } from "../components/Reveal";
 import { SavedDataBar } from "../components/SavedDataBar";
-import { SectionNav } from "../components/SectionNav";
+import { Scales } from "../components/Scales";
 import { SectionsMenu } from "../components/SectionsMenu";
-import { UploadIcon } from "../components/icons";
-import { Logo } from "../components/Logo";
+import { StandoutDays } from "../components/StandoutDays";
+import { YearInReview } from "../components/YearInReview";
+import { YearOverYear } from "../components/YearOverYear";
+import { ActivityContext } from "../components/activityContext";
+import { AREAS, type SectionId } from "../lib/sections";
 import { HIDDEN_SECTIONS_KEY } from "../lib/storage";
+import type { DashboardData } from "../types";
+import { useHash } from "./useHash";
 
 function loadHiddenSections(): Set<string> {
   try {
@@ -31,17 +38,81 @@ function loadHiddenSections(): Set<string> {
   }
 }
 
+/** Sections without data for this user are left out. */
+function getSections(data: DashboardData): Partial<Record<SectionId, ReactNode>> {
+  const { moodOrder } = data;
+  const hasActivities = data.activityStats.length > 0;
+  return {
+    history: <HistoryHeader data={data.historyHeader} />,
+    ...(data.insights.length > 0 && { insights: <KeyInsights insights={data.insights} /> }),
+    timeline: (
+      <MoodTimeline
+        monthlyMood={data.monthlyMood}
+        yearlyReferences={data.yearlyReferences}
+        moodOrder={moodOrder}
+      />
+    ),
+    yearOverYear: <YearOverYear rows={data.yearOverYear} moodOrder={moodOrder} />,
+    distribution: <MoodDistribution rows={data.moodDistribution} moodOrder={moodOrder} />,
+    standoutDays: <StandoutDays standoutDays={data.standoutDays} moodOrder={moodOrder} />,
+    ...(data.scales.length > 0 && {
+      scales: <Scales scales={data.scales} moodOrder={moodOrder} />,
+    }),
+    ...(hasActivities && {
+      activityMood: <ActivityMood links={data.activityLinks} moodOrder={moodOrder} />,
+      activityHeatmap: <ActivityHeatmap stats={data.activityStats} />,
+    }),
+    ...(hasActivities &&
+      data.yearOverYear.length > 1 && {
+        activityChanges: <ActivityChanges stats={data.activityStats} />,
+      }),
+    ...(data.noteSearch.notes.length > 0 && {
+      notes: (
+        <NotesAnalysis
+          scopes={data.notesAnalysis}
+          searchIndex={data.noteSearch}
+          moodOrder={moodOrder}
+        />
+      ),
+    }),
+    achievements: <Achievements achievements={data.achievements} />,
+    share: <YearInReview scopes={data.yearInReview} moodOrder={moodOrder} />,
+  };
+}
+
 export function Dashboard() {
   const { dashboardData, reset } = useData();
   const [hidden, setHidden] = useState<Set<string>>(loadHiddenSections);
+  const [activity, setActivity] = useState<string | null>(null);
+  const hash = useHash();
 
   useEffect(() => {
-    localStorage.setItem(HIDDEN_SECTIONS_KEY, JSON.stringify(Array.from(hidden)));
+    try {
+      localStorage.setItem(HIDDEN_SECTIONS_KEY, JSON.stringify(Array.from(hidden)));
+    } catch {
+      // Storage is blocked: the choice lasts until the page is closed.
+    }
   }, [hidden]);
+
+  const sections = dashboardData ? getSections(dashboardData) : {};
+  const available = AREAS.map((area) => ({
+    ...area,
+    sections: area.sections.filter((id) => id in sections),
+  }));
+  const areas = available
+    .map((area) => ({ ...area, sections: area.sections.filter((id) => !hidden.has(id)) }))
+    .filter((area) => area.sections.length > 0);
+  const area = areas.find((a) => a.id === hash) ?? areas[0];
+
+  const shownArea = useRef(area?.id);
+  useLayoutEffect(() => {
+    if (shownArea.current !== area?.id) window.scrollTo(0, 0);
+    shownArea.current = area?.id;
+  }, [area?.id]);
 
   if (!dashboardData) return null;
 
-  function toggleSection(id: string) {
+  function toggleSection(id: SectionId) {
     setHidden((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -50,141 +121,72 @@ export function Dashboard() {
     });
   }
 
-  const sections = [
-    { id: "history", label: "History", node: <HistoryHeader data={dashboardData.historyHeader} /> },
-    { id: "insights", label: "Key insights", node: <KeyInsights insights={dashboardData.insights} /> },
-    {
-      id: "timeline",
-      label: "Mood over time",
-      node: (
-        <MoodTimeline
-          monthlyMood={dashboardData.monthlyMood}
-          yearlyReferences={dashboardData.yearlyReferences}
-          moodOrder={dashboardData.moodOrder}
-        />
-      ),
-    },
-    {
-      id: "yearOverYear",
-      label: "Year over year",
-      node: <YearOverYear rows={dashboardData.yearOverYear} moodOrder={dashboardData.moodOrder} />,
-    },
-    {
-      id: "distribution",
-      label: "Mood composition",
-      node: (
-        <MoodDistribution rows={dashboardData.moodDistribution} moodOrder={dashboardData.moodOrder} />
-      ),
-    },
-    {
-      id: "standoutDays",
-      label: "Best days",
-      node: (
-        <StandoutDays standoutDays={dashboardData.standoutDays} moodOrder={dashboardData.moodOrder} />
-      ),
-    },
-    ...(dashboardData.scales.length > 0
-      ? [
-          {
-            id: "scales",
-            label: "Scales",
-            node: <Scales scales={dashboardData.scales} moodOrder={dashboardData.moodOrder} />,
-          },
-        ]
-      : []),
-    {
-      id: "notes",
-      label: "Notes",
-      node: (
-        <NotesAnalysis
-          scopes={dashboardData.notesAnalysis}
-          searchIndex={dashboardData.noteSearch}
-          moodOrder={dashboardData.moodOrder}
-        />
-      ),
-    },
-    {
-      id: "achievements",
-      label: "Special achievements",
-      node: <Achievements achievements={dashboardData.achievements} />,
-    },
-    {
-      id: "activityChanges",
-      label: "Activity changes",
-      node: <ActivityChanges stats={dashboardData.activityStats} />,
-    },
-    {
-      id: "activityHeatmap",
-      label: "Activity heatmap",
-      node: <ActivityHeatmap stats={dashboardData.activityStats} />,
-    },
-    {
-      id: "share",
-      label: "Share",
-      node: <YearInReview scopes={dashboardData.yearInReview} moodOrder={dashboardData.moodOrder} />,
-    },
-  ];
-
-  const visibleSections = sections.filter((s) => !hidden.has(s.id));
+  function startNewUpload() {
+    window.history.replaceState(null, "", window.location.pathname);
+    reset();
+  }
 
   return (
-    <div className="flex min-h-dvh flex-col pb-10">
-      <header
-        className="sticky top-0 z-30 border-b border-(--color-border) bg-(--color-bg)/90 backdrop-blur"
-        style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.875rem)" }}
-      >
-        <div className="flex items-center justify-between gap-2 px-4 pb-2.5 sm:px-6">
-          <Logo className="text-2xl" />
-          <div className="flex items-center gap-2.5">
-            <SectionsMenu
-              sections={sections.map(({ id, label }) => ({ id, label }))}
-              hidden={hidden}
-              onToggle={toggleSection}
-            />
-            <button
-              onClick={reset}
-              aria-label="New upload"
-              className="flex items-center gap-1.5 rounded-full border border-(--color-border) px-3.5 py-2 text-sm text-(--color-text-secondary) transition-colors active:bg-(--color-surface-2)"
-            >
-              <UploadIcon size={16} />
-              <span className="hidden sm:inline">New upload</span>
-            </button>
+    <ActivityContext value={setActivity}>
+      <div className="flex min-h-dvh flex-col pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-10">
+        <header className="sticky top-0 z-30 bg-(--color-bg) pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <Logo className="text-2xl" />
+            {areas.length > 1 && <AreaNav areas={areas} current={area.id} />}
+            <div className="flex items-center gap-2">
+              <SectionsMenu
+                sections={available.flatMap((a) => a.sections)}
+                hidden={hidden}
+                onToggle={toggleSection}
+              />
+              <IconButton icon={mdiUpload} label="New upload" onClick={startNewUpload} />
+            </div>
           </div>
-        </div>
-        {visibleSections.length > 1 && <SectionNav sections={visibleSections} />}
-      </header>
+        </header>
 
-      <div className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 pt-4 sm:space-y-5 sm:px-6 sm:pt-6">
-        <SavedDataBar />
-        {visibleSections.length === 0 ? (
-          <p className="py-16 text-center text-sm text-(--color-text-secondary)">
-            All sections are hidden. Use "Sections" above to bring some back.
-          </p>
-        ) : (
-          visibleSections.map((section, i) => (
-            <div key={section.id} id={section.id} className="scroll-mt-32">
-              <Reveal index={i}>
+        <main
+          key={area?.id}
+          className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-3 pt-2 sm:space-y-6 sm:px-6"
+        >
+          {area?.id === areas[0]?.id && <SavedDataBar />}
+          {area ? (
+            area.sections.map((id, i) => (
+              <Reveal key={id} index={i}>
                 <ErrorBoundary
                   fallback={
-                    <Card title={section.label}>
+                    <Card section={id}>
                       <p className="text-sm text-(--color-text-secondary)">
                         This section could not be shown. The others are not affected.
                       </p>
                     </Card>
                   }
                 >
-                  {section.node}
+                  {sections[id]}
                 </ErrorBoundary>
               </Reveal>
-            </div>
-          ))
-        )}
+            ))
+          ) : (
+            <p className="py-16 text-center text-(--color-text-secondary)">
+              All sections are hidden. Use "Sections" above to bring some back.
+            </p>
+          )}
+        </main>
+
+        <footer className="mx-auto w-full max-w-5xl px-6 pt-8 text-center text-sm text-(--color-text-tertiary)">
+          No data collected. Everything above runs locally in your browser. Not affiliated with
+          Daylio.
+        </footer>
       </div>
 
-      <footer className="mx-auto w-full max-w-6xl px-4 pt-8 text-center text-sm text-(--color-text-tertiary) sm:px-6">
-        No data collected. Everything above runs locally in your browser. Not affiliated with
-        Daylio.
-      </footer>
-    </div>
+      {activity !== null && (
+        <ErrorBoundary key={activity} fallback={null}>
+          <ActivityDialog
+            activity={activity}
+            data={dashboardData}
+            onClose={() => setActivity(null)}
+          />
+        </ErrorBoundary>
+      )}
+    </ActivityContext>
   );
 }

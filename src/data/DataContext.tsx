@@ -12,6 +12,8 @@ import { getAchievements } from "../analytics/achievements";
 import { getNotesAnalysis } from "../analytics/notes";
 import { buildNoteSearchIndex } from "../analytics/noteSearch";
 import { getYearInReview } from "../analytics/yearInReview";
+import { getActivityLinks } from "../analytics/activityLinks";
+import { getTrackedDays } from "../analytics/days";
 import { getInsights } from "../analytics/insights";
 import { clearSavedData, loadSavedData, saveData } from "../lib/savedData";
 import { DataContext, type DataContextValue } from "./context";
@@ -39,6 +41,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const activityStats = getActivityStats(scored);
     const historyHeader = getHistoryHeader(scored);
     const monthlyMood = getMonthlyMood(scored);
+    const scales = getScaleStats(scored);
+    const days = getTrackedDays(scored);
+    const activityLinks = getActivityLinks(days);
 
     return {
       moodOrder,
@@ -49,12 +54,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
       activityStats,
       moodDistribution: getMoodDistribution(scored, moodOrder),
       standoutDays: getStandoutDays(scored, monthlyMood),
-      scales: getScaleStats(scored),
+      scales,
       achievements: getAchievements(scored, moodOrder),
       notesAnalysis: getNotesAnalysis(scored, moodOrder),
       noteSearch: buildNoteSearchIndex(scored, moodOrder),
       yearInReview: getYearInReview(scored, moodOrder),
-      insights: getInsights(yearOverYear, activityStats, moodOrder, historyHeader.startDate),
+      insights: getInsights({
+        entries: scored,
+        days,
+        links: activityLinks,
+        yearOverYear,
+        scales,
+        moodOrder,
+      }),
+      entries: scored,
+      days,
+      activityLinks,
     };
   }, [rawEntries, moodOrder]);
 

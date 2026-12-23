@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 export function Tabs({
   label,
@@ -15,6 +15,12 @@ export function Tabs({
 }) {
   const id = useId();
   const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (list && tab) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [selected]);
 
   function handleKeyDown(e: KeyboardEvent) {
     const target = {
@@ -36,7 +42,7 @@ export function Tabs({
         role="tablist"
         aria-label={label}
         onKeyDown={handleKeyDown}
-        className="thin-scrollbar mb-4 flex gap-1.5 overflow-x-auto pb-1"
+        className="thin-scrollbar relative mb-5 flex gap-2 overflow-x-auto pb-1"
       >
         {tabs.map((tab, i) => (
           <button
@@ -48,17 +54,22 @@ export function Tabs({
             aria-controls={`${id}-panel`}
             tabIndex={i === selected ? 0 : -1}
             onClick={() => onSelect(i)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`max-w-64 shrink-0 truncate rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               i === selected
                 ? "bg-(--color-accent) text-black"
-                : "bg-(--color-surface-2) text-(--color-text-secondary) active:bg-(--color-border)"
+                : "bg-(--color-surface-2) text-(--color-text-secondary) hover:text-white active:bg-(--color-button)"
             }`}
           >
             {tab}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${selected}`} tabIndex={0}>
+      <div
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${selected}`}
+        tabIndex={0}
+      >
         {children}
       </div>
     </>

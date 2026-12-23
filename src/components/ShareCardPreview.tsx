@@ -12,6 +12,7 @@ const CX = W / 2;
 const PAD = 76;
 const CONTENT_W = W - PAD * 2;
 const C = EXPORT_COLORS;
+const MAX_LEGEND_MOODS = 5;
 
 // SVG <text> has no line height, so baselines come from this fixed ratio.
 function baseline(top: number, fontSize: number): number {
@@ -208,7 +209,7 @@ export function ShareCardPreview({
           const valueFs = fitFontSize(tile.value, tileW - tilePad * 2, 44, 800);
           return (
             <g key={tile.label}>
-              <rect x={tx} y={gridTop} width={tileW} height={tileH} rx={24} fill={C.surface} />
+              <rect x={tx} y={gridTop} width={tileW} height={tileH} rx={32} fill={C.surface} />
               <text
                 x={tx + tilePad}
                 y={baseline(gridTop + tilePad, labelFs)}
@@ -278,7 +279,10 @@ export function ShareCardPreview({
             const line = `M ${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L ")}`;
             return (
               <g key={firstX}>
-                <path d={`${line} L ${lastX} ${bottom} L ${firstX} ${bottom} Z`} fill="url(#sparkFill)" />
+                <path
+                  d={`${line} L ${lastX} ${bottom} L ${firstX} ${bottom} Z`}
+                  fill="url(#sparkFill)"
+                />
                 <path
                   d={line}
                   fill="none"
@@ -321,7 +325,14 @@ export function ShareCardPreview({
       const segW = (pct / 100) * CONTENT_W;
       if (segW > 0) {
         segments.push(
-          <rect key={mood} x={cursorX} y={barTop} width={segW} height={barH} fill={moodColor(i, moodOrder.length)} />,
+          <rect
+            key={mood}
+            x={cursorX}
+            y={barTop}
+            width={segW}
+            height={barH}
+            fill={moodColor(i, moodOrder.length)}
+          />,
         );
       }
       cursorX += segW;
@@ -336,9 +347,13 @@ export function ShareCardPreview({
     );
     y += barH + 22;
 
+    // Only the most common ones fit in a row.
     const present = moodOrder
       .map((mood, i) => ({ mood, i, pct: data.moodPercentages[mood] ?? 0 }))
-      .filter((m) => m.pct > 0);
+      .filter((m) => m.pct > 0)
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, MAX_LEGEND_MOODS)
+      .sort((a, b) => a.i - b.i);
     const legendFs = 22;
     const chipW = CONTENT_W / Math.max(1, present.length);
     nodes.push(
@@ -346,7 +361,7 @@ export function ShareCardPreview({
         {present.map((m, idx) => {
           const chipX = PAD + idx * chipW;
           const dotR = 7;
-          const name = truncateToWidth(m.mood, chipW - 60, legendFs, 600);
+          const name = truncateToWidth(m.mood, chipW - 90, legendFs, 600);
           return (
             <g key={m.mood}>
               <circle
@@ -404,7 +419,13 @@ export function ShareCardPreview({
       const barY = rowTop + 40;
       nodes.push(
         <g key={a.activity}>
-          <text x={PAD} y={baseline(rowTop, nameFs)} fontSize={nameFs} fontWeight={600} fill={C.textPrimary}>
+          <text
+            x={PAD}
+            y={baseline(rowTop, nameFs)}
+            fontSize={nameFs}
+            fontWeight={600}
+            fill={C.textPrimary}
+          >
             {name}
           </text>
           <text
@@ -429,7 +450,15 @@ export function ShareCardPreview({
 
   {
     nodes.push(
-      <line key="footer-divider" x1={PAD} y1={y} x2={PAD + CONTENT_W} y2={y} stroke={C.border} strokeWidth={2} />,
+      <line
+        key="footer-divider"
+        x1={PAD}
+        y1={y}
+        x2={PAD + CONTENT_W}
+        y2={y}
+        stroke={C.border}
+        strokeWidth={2}
+      />,
     );
     y += 32;
 
@@ -444,7 +473,13 @@ export function ShareCardPreview({
         <text x={startX} y={by} fontSize={madeFs} fontWeight={500} fill={C.textTertiary}>
           {madeWithText}
         </text>
-        <text x={startX + madeWithW} y={by} fontSize={madeFs} fontWeight={800} fill={C.textSecondary}>
+        <text
+          x={startX + madeWithW}
+          y={by}
+          fontSize={madeFs}
+          fontWeight={800}
+          fill={C.textSecondary}
+        >
           Dayliometry
         </text>
       </g>,

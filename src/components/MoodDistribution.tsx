@@ -1,15 +1,9 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useMemo } from "react";
 import type { MoodDistributionRow } from "../types";
 import { Card } from "./Card";
+import { MoodLegend } from "./MoodName";
+import { TOOLTIP_STYLE } from "../lib/chart";
 import { moodColor } from "../lib/color";
 
 export function MoodDistribution({
@@ -19,19 +13,18 @@ export function MoodDistribution({
   rows: MoodDistributionRow[];
   moodOrder: string[];
 }) {
-  const data = rows.map((row) => ({
-    year: String(row.year),
-    ...row.percentages,
-  }));
+  // Mood names come from the user, so as plain keys they could collide with "year" or contain a
+  // dot, which recharts reads as a path.
+  const accessors = useMemo(
+    () => moodOrder.map((mood) => (row: MoodDistributionRow) => row.percentages[mood] ?? 0),
+    [moodOrder],
+  );
 
   return (
-    <Card
-      title="Mood composition"
-      subtitle="How the mix of mood states shifted year to year"
-    >
+    <Card section="distribution" subtitle="How the mix of mood states shifted year to year">
       <div className="h-72 w-full">
         <ResponsiveContainer>
-          <BarChart data={data} margin={{ left: 8, right: 10 }}>
+          <BarChart data={rows} margin={{ left: 8, right: 10 }}>
             <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="year"
@@ -51,18 +44,16 @@ export function MoodDistribution({
             <Tooltip
               itemSorter={() => 0}
               wrapperStyle={{ zIndex: 1 }}
-              contentStyle={{
-                background: "var(--color-surface-2)",
-                border: "1px solid var(--color-border)",
-                borderRadius: 12,
-              }}
-              formatter={(value) => `${Number(value).toFixed(0)}%`}
+              contentStyle={TOOLTIP_STYLE}
+              formatter={(value, name) => [`${Number(value).toFixed(0)}%`, name]}
+              labelStyle={{ color: "var(--color-text-primary)" }}
             />
-            <Legend itemSorter={null} wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }} />
             {moodOrder.map((mood, i) => (
               <Bar
                 key={mood}
-                dataKey={mood}
+                dataKey={accessors[i]}
+                name={mood}
+                isAnimationActive={false}
                 stackId="mood"
                 fill={moodColor(i, moodOrder.length)}
                 radius={i === moodOrder.length - 1 ? [6, 6, 0, 0] : 0}
@@ -71,6 +62,7 @@ export function MoodDistribution({
           </BarChart>
         </ResponsiveContainer>
       </div>
+      <MoodLegend moodOrder={moodOrder} />
     </Card>
   );
 }

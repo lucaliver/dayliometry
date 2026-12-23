@@ -10,11 +10,14 @@ export function HistoryHeader({ data }: { data: HistoryHeaderData }) {
   ];
 
   return (
-    <section className="flex flex-wrap gap-x-6 gap-y-3 rounded-3xl border border-(--color-border) bg-(--color-surface) px-5 py-4 sm:px-6">
+    <section
+      aria-label="History"
+      className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-3xl bg-(--color-surface) p-5 sm:grid-cols-4 sm:px-7"
+    >
       {stats.map((s) => (
-        <div key={s.label} className="min-w-[7rem] flex-1">
+        <div key={s.label}>
           <p className="text-sm text-(--color-text-secondary)">{s.label}</p>
-          <p className="mt-0.5 text-base font-bold tracking-tight">{s.value}</p>
+          <p className="text-lg font-bold tracking-tight">{s.value}</p>
         </div>
       ))}
     </section>

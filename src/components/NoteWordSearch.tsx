@@ -1,27 +1,24 @@
+import { mdiClose, mdiMagnify } from "@mdi/js";
 import { useMemo, type ReactNode } from "react";
 import {
   Bar,
   CartesianGrid,
   ComposedChart,
-  Legend,
   Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import type {
-  NoteSearchIndex,
-  VocabularyWord,
-  WordPeriodStat,
-  WordSearchResult,
-} from "../types";
+import type { NoteSearchIndex, VocabularyWord, WordPeriodStat, WordSearchResult } from "../types";
 import { normalizeQuery, searchWord, suggestWords } from "../analytics/noteSearch";
 import { MIN_WORD_LENGTH } from "../parser/normalizer";
 import { formatDate, formatMonthShort, formatMonthYear } from "../lib/format";
+import { TOOLTIP_STYLE } from "../lib/chart";
 import { moodColor } from "../lib/color";
 import { MoodFace } from "./MoodFace";
-import { CloseIcon, SearchIcon } from "./icons";
+import { MoodLegend } from "./MoodName";
+import { Icon } from "./Icon";
 
 const MAX_INLINE_SUGGESTIONS = 6;
 /** Below this, one note swings the percentage, so the row is dimmed. */
@@ -41,7 +38,7 @@ function WordChip({
     <button
       type="button"
       onClick={() => onSelect(word)}
-      className="rounded-full bg-(--color-surface-2) px-2.5 py-1 text-sm transition-colors active:bg-(--color-border)"
+      className="rounded-full bg-(--color-surface-2) px-3 py-1.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
     >
       {word}
       {detail && <span className="ml-1.5 text-(--color-text-tertiary)">{detail}</span>}
@@ -49,15 +46,7 @@ function WordChip({
   );
 }
 
-function Section({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint: string;
-  children: ReactNode;
-}) {
+function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
     <div className="mt-5">
       <h4 className="text-sm font-semibold text-(--color-text-secondary)">{title}</h4>
@@ -140,8 +129,11 @@ function MoodBreakdown({ result, moodOrder }: { result: WordSearchResult; moodOr
             }`}
             title={`${row.mentions} written across ${row.notes} of your ${row.notesInMood} “${row.mood}” notes`}
           >
-            <MoodFace index={moodIndex.get(row.mood) ?? 0} total={moodOrder.length} size={18} />
-            <span className="w-16 shrink-0 truncate text-sm text-(--color-text-secondary) sm:w-20">
+            <MoodFace index={moodIndex.get(row.mood) ?? 0} total={moodOrder.length} size={24} />
+            <span
+              title={row.mood}
+              className="w-16 shrink-0 truncate text-sm text-(--color-text-secondary) sm:w-20"
+            >
               {row.mood}
             </span>
             <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-(--color-surface-2)">
@@ -223,11 +215,7 @@ function TrendChart({
             <Tooltip
               itemSorter={() => 0}
               wrapperStyle={{ zIndex: 1 }}
-              contentStyle={{
-                background: "var(--color-surface-2)",
-                border: "1px solid var(--color-border)",
-                borderRadius: 12,
-              }}
+              contentStyle={TOOLTIP_STYLE}
               labelStyle={{ color: "var(--color-text-primary)" }}
               labelFormatter={(label) => {
                 const period = String(label);
@@ -241,12 +229,6 @@ function TrendChart({
                   : [`${value}×`, name];
               }}
             />
-            <Legend
-              itemSorter={null}
-              wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }}
-              iconType="circle"
-              iconSize={8}
-            />
             {/* Square tops: the best mood is often 0, so a rounded cap would land on an empty
                 segment. */}
             {moodOrder.map((mood, i) => (
@@ -258,6 +240,7 @@ function TrendChart({
                 stackId="mentions"
                 fill={moodColor(i, moodOrder.length)}
                 maxBarSize={26}
+                isAnimationActive={false}
               />
             ))}
             {/* Gaps, not 0%, where no notes were written at all. */}
@@ -270,10 +253,12 @@ function TrendChart({
               strokeWidth={2}
               dot={false}
               connectNulls={false}
+              isAnimationActive={false}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
+      <MoodLegend moodOrder={moodOrder} extra={[{ label: "Share of notes", color: SHARE_COLOR }]} />
     </Section>
   );
 }
@@ -290,7 +275,7 @@ function Result({
   onSelect: (word: string) => void;
 }) {
   return (
-    <div className="mt-4 rounded-2xl border border-(--color-border) p-4">
+    <div className="mt-6">
       <p className="text-lg font-bold tracking-tight">
         “{result.word}” shows up in {result.notes} of your {result.totalNotes} notes
       </p>
@@ -357,7 +342,9 @@ export function NoteWordSearch({
     () => suggestWords(index, query, MAX_INLINE_SUGGESTIONS + 1),
     [index, query],
   );
-  const related = suggestions.filter((s) => s.word !== result?.word).slice(0, MAX_INLINE_SUGGESTIONS);
+  const related = suggestions
+    .filter((s) => s.word !== result?.word)
+    .slice(0, MAX_INLINE_SUGGESTIONS);
 
   return (
     <div>
@@ -369,8 +356,9 @@ export function NoteWordSearch({
         }}
       >
         <div className="relative">
-          <SearchIcon
-            size={17}
+          <Icon
+            path={mdiMagnify}
+            size={20}
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-(--color-text-tertiary)"
           />
           <input
@@ -383,7 +371,7 @@ export function NoteWordSearch({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="w-full rounded-2xl border border-(--color-border) bg-(--color-surface-2) py-2.5 pl-11 pr-10 text-base outline-none transition-colors placeholder:text-(--color-text-tertiary) focus:border-(--color-accent)"
+            className="w-full rounded-full border border-transparent bg-(--color-surface-2) py-3 pl-11 pr-10 text-base outline-none transition-colors placeholder:text-(--color-text-tertiary) focus:border-(--color-accent)"
           />
           {query.length > 0 && (
             <button
@@ -392,7 +380,7 @@ export function NoteWordSearch({
               aria-label="Clear search"
               className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-full p-2 text-(--color-text-tertiary) transition-colors active:bg-(--color-border)"
             >
-              <CloseIcon size={15} />
+              <Icon path={mdiClose} size={18} />
             </button>
           )}
         </div>
@@ -411,8 +399,8 @@ export function NoteWordSearch({
         <Result result={result} index={index} related={related} onSelect={onSelectWord} />
       ) : normalized.length === 0 ? (
         <p className="mt-2.5 text-sm text-(--color-text-tertiary)">
-          See how often you wrote a word, which moods you wrote it in, and how that changed —
-          across all {index.notes.length} of your notes.
+          See how often you wrote a word, which moods you wrote it in, and how that changed — across
+          all {index.notes.length} of your notes.
         </p>
       ) : suggestions.length > 0 ? (
         <div className="mt-3">
@@ -421,7 +409,12 @@ export function NoteWordSearch({
           </p>
           <div className="flex flex-wrap gap-1.5">
             {suggestions.slice(0, MAX_INLINE_SUGGESTIONS).map((w) => (
-              <WordChip key={w.word} word={w.word} detail={`${w.mentions}×`} onSelect={onSelectWord} />
+              <WordChip
+                key={w.word}
+                word={w.word}
+                detail={`${w.mentions}×`}
+                onSelect={onSelectWord}
+              />
             ))}
           </div>
         </div>

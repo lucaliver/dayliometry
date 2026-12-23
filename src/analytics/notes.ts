@@ -41,6 +41,7 @@ function analyzeScope(
     const moodEntries = entries.filter((e) => e.mood === mood);
     const moodCounts = countWords(moodEntries, commonWords);
     const totalWordsInMood = moodEntries.reduce((a, e) => a + e.noteWords.length, 0);
+    const notesInMood = moodEntries.filter((e) => e.noteWords.length > 0).length;
 
     // Lift: how much more often a word appears in this mood than overall.
     const words = Array.from(moodCounts.entries())
@@ -57,7 +58,7 @@ function analyzeScope(
     wordsByMood.push({ mood, words });
     avgLengthByMood.push({
       mood,
-      avgWords: moodEntries.length > 0 ? totalWordsInMood / moodEntries.length : 0,
+      avgWords: notesInMood > 0 ? totalWordsInMood / notesInMood : 0,
     });
   }
 
