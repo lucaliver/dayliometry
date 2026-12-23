@@ -27,7 +27,7 @@ function cellStyle(pct: number): { background: string; color: string } {
   const [r, g, b] = HEATMAP_LOW.map((c, i) => Math.round(c + (HEATMAP_HIGH[i] - c) * t));
   return {
     background: `rgb(${r}, ${g}, ${b})`,
-    color: t < 0.53 ? "var(--color-text-primary)" : "#000",
+    color: t < 0.58 ? "var(--color-text-primary)" : "#000",
   };
 }
 
@@ -56,7 +56,7 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value as SortMode)}
             aria-label="Sort activities by"
-            className="rounded-full bg-transparent py-2 pr-2 text-sm text-(--color-text-primary)"
+            className="rounded-full bg-transparent h-10 pr-2 text-base text-(--color-text-primary)"
           >
             <option className="bg-(--color-surface-2)" value="frequency">
               Frequency
@@ -115,7 +115,7 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
                       key={year}
                       title={`${pctDays.toFixed(0)}%`}
                       className="m-0.5 flex items-center justify-center rounded-lg text-sm font-medium"
-                      style={{ ...style, height: "2.1rem" }}
+                      style={{ ...style, height: "2.25rem" }}
                     >
                       {pctDays > 0 ? `${pctDays.toFixed(0)}` : ""}
                     </div>

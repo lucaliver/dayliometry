@@ -195,7 +195,7 @@ export function NotesAnalysis({
                         key={w}
                         type="button"
                         onClick={() => searchFor(w)}
-                        className="rounded-full bg-(--color-surface-2) px-3 py-1.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
+                        className="rounded-full bg-(--color-surface-2) px-3.5 py-2.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
                       >
                         {w}
                       </button>

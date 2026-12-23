@@ -20,7 +20,7 @@ export function SavedDataBar() {
       <button
         type="button"
         onClick={isSaved ? forgetSavedData : saveInBrowser}
-        className="py-1 font-medium text-(--color-text-primary) underline underline-offset-4"
+        className="py-2.5 font-medium text-(--color-text-primary) underline underline-offset-4"
       >
         {isSaved ? "Delete saved data" : "Save in this browser"}
       </button>

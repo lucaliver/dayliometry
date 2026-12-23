@@ -54,7 +54,7 @@ export function Tabs({
             aria-controls={`${id}-panel`}
             tabIndex={i === selected ? 0 : -1}
             onClick={() => onSelect(i)}
-            className={`max-w-64 shrink-0 truncate rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+            className={`max-w-64 shrink-0 truncate rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
               i === selected
                 ? "bg-(--color-accent) text-black"
                 : "bg-(--color-surface-2) text-(--color-text-secondary) hover:text-white active:bg-(--color-button)"

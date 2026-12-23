@@ -159,7 +159,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                 />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "var(--color-text-secondary)", fontSize: 11 }}
+                  tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
                   tickFormatter={formatMonthShort}
                   axisLine={{ stroke: "var(--color-border)" }}
                   tickLine={false}
@@ -169,7 +169,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   yAxisId="scale"
                   domain={[1, scale.ladderMax]}
                   ticks={Array.from({ length: scale.ladderMax }, (_, i) => i + 1)}
-                  tick={{ fill: "var(--color-accent)", fontSize: 11 }}
+                  tick={{ fill: "var(--color-accent)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   width={26}
@@ -181,7 +181,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   ticks={moodOrder.map((_, i) => i)}
                   interval="preserveStartEnd"
                   tickFormatter={(v: number) => String(v + 1)}
-                  tick={{ fill: "var(--color-text-tertiary)", fontSize: 11 }}
+                  tick={{ fill: "var(--color-text-tertiary)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   width={24}

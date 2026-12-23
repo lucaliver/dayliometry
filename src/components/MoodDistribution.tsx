@@ -35,7 +35,7 @@ export function MoodDistribution({
             <YAxis
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
-              tick={{ fill: "var(--color-text-secondary)", fontSize: 11 }}
+              tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
               tickFormatter={(v: number) => `${v}%`}
               axisLine={false}
               tickLine={false}

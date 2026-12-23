@@ -50,7 +50,7 @@ export function YearOverYear({
                     <div className="flex items-center gap-1.5">
                       <span className="text-base font-bold tracking-tight">{row.year}</span>
                       {row.isPartial && (
-                        <span className="rounded-full bg-(--color-button) px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-(--color-text-secondary)">
+                        <span className="rounded-full bg-(--color-button) px-2 py-0.5 text-xs font-medium uppercase tracking-wide">
                           Partial
                         </span>
                       )}

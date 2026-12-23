@@ -131,7 +131,7 @@ export function Dashboard() {
       <div className="flex min-h-dvh flex-col pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-10">
         <header className="sticky top-0 z-30 bg-(--color-bg) pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <Logo className="text-2xl" />
+            <Logo className="text-[min(1.5rem,6.5vw)]" />
             {areas.length > 1 && <AreaNav areas={areas} current={area.id} />}
             <div className="flex items-center gap-2">
               <SectionsMenu

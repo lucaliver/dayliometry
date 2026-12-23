@@ -18,7 +18,7 @@ export function IconButton({
       onClick={onClick}
       aria-label={label}
       aria-expanded={expanded}
-      className="flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-(--color-border) text-sm font-medium transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2) lg:px-4"
+      className="flex h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-(--color-border) text-sm font-medium transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2) lg:px-4"
     >
       <Icon path={icon} />
       <span className="hidden lg:inline">{label}</span>

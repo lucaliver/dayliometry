@@ -14,7 +14,7 @@ function FaceRow() {
   return (
     <div className="mb-7 flex items-center justify-center gap-2.5" aria-hidden>
       {[44, 56, 72, 56, 44].map((size, i) => (
-        <MoodFace key={i} index={i} total={5} size={size} />
+        <MoodFace key={i} index={i} total={5} size={size} className="min-w-0" />
       ))}
     </div>
   );
@@ -161,7 +161,7 @@ export function FileUpload() {
       <div className="flex w-full flex-1 items-center justify-center">
         <div className="w-full max-w-md animate-fade-in-up text-center">
           <FaceRow />
-          <Logo className="mb-2 text-4xl" />
+          <Logo className="mb-2 text-[min(2.25rem,12vw)]" />
           <p className="mb-8 text-(--color-text-secondary)">All your Daylio years, at a glance.</p>
 
           {isLoading ? (
@@ -234,7 +234,7 @@ export function FileUpload() {
               onClick={() => setShowHelp((v) => !v)}
               aria-expanded={showHelp}
               aria-haspopup="true"
-              className="flex items-center gap-1 py-2 text-sm font-medium text-(--color-text-secondary) transition-colors active:text-(--color-text-primary)"
+              className="flex items-center gap-1 py-3 text-sm font-medium text-(--color-text-secondary) transition-colors active:text-(--color-text-primary)"
             >
               How do I get the CSV?
               <Icon

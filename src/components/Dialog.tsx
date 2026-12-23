@@ -57,9 +57,7 @@ export function Dialog({
           <Icon path={mdiClose} />
         </button>
       </div>
-      <div className="p-6">
-        {children}
-      </div>
+      <div className="p-6">{children}</div>
     </dialog>
   );
 }

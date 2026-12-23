@@ -70,7 +70,7 @@ export function MoodTimeline({
             <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="month"
-              tick={{ fill: "var(--color-text-secondary)", fontSize: 11 }}
+              tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
               tickFormatter={formatMonthShort}
               axisLine={{ stroke: "var(--color-border)" }}
               tickLine={false}
@@ -90,7 +90,7 @@ export function MoodTimeline({
               yAxisId="words"
               orientation="right"
               domain={[0, (max: number) => Math.ceil(max * 1.25) || 1]}
-              tick={{ fill: wordsColor, fontSize: 10 }}
+              tick={{ fill: wordsColor, fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={34}
@@ -130,7 +130,7 @@ export function MoodTimeline({
                     value: String(ref.year),
                     position: "insideTopLeft",
                     fill: "var(--color-text-tertiary)",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                 />
               );

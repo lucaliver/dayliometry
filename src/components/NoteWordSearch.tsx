@@ -38,7 +38,7 @@ function WordChip({
     <button
       type="button"
       onClick={() => onSelect(word)}
-      className="rounded-full bg-(--color-surface-2) px-3 py-1.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
+      className="rounded-full bg-(--color-surface-2) px-3.5 py-2.5 text-sm transition-colors hover:bg-(--color-button) active:bg-(--color-button)"
     >
       {word}
       {detail && <span className="ml-1.5 text-(--color-text-tertiary)">{detail}</span>}
@@ -123,7 +123,7 @@ function MoodBreakdown({ result, moodOrder }: { result: WordSearchResult; moodOr
           <li
             key={row.mood}
             className={`flex items-center gap-2.5 ${
-              row.notesInMood < LOW_SAMPLE_NOTES ? "opacity-50" : ""
+              row.notesInMood < LOW_SAMPLE_NOTES ? "opacity-70" : ""
             }`}
             title={`${row.mentions} written across ${row.notes} of your ${row.notesInMood} “${row.mood}” notes`}
           >
@@ -187,7 +187,7 @@ function TrendChart({
             <XAxis
               dataKey="period"
               tickFormatter={formatTick}
-              tick={{ fill: "var(--color-text-secondary)", fontSize: 11 }}
+              tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
               axisLine={{ stroke: "var(--color-border)" }}
               tickLine={false}
               minTickGap={16}
@@ -195,7 +195,7 @@ function TrendChart({
             <YAxis
               yAxisId="mentions"
               allowDecimals={false}
-              tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+              tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={30}
@@ -205,7 +205,7 @@ function TrendChart({
               orientation="right"
               domain={[0, (max: number) => Math.ceil(Math.max(max, 1) * 1.25)]}
               tickFormatter={(v: number) => `${v}%`}
-              tick={{ fill: SHARE_COLOR, fontSize: 10 }}
+              tick={{ fill: SHARE_COLOR, fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={38}
@@ -366,14 +366,14 @@ export function NoteWordSearch({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="w-full rounded-full border border-transparent bg-(--color-surface-2) py-3 pl-11 pr-10 text-base outline-none transition-colors placeholder:text-(--color-text-tertiary) focus:border-(--color-accent)"
+            className="w-full rounded-full border border-transparent bg-(--color-surface-2) py-3 pl-11 pr-12 text-base outline-none transition-colors placeholder:text-(--color-text-tertiary) focus:border-(--color-accent)"
           />
           {query.length > 0 && (
             <button
               type="button"
               onClick={() => onQueryChange("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-full p-2 text-(--color-text-tertiary) transition-colors active:bg-(--color-border)"
+              className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-full p-3 text-(--color-text-tertiary) transition-colors active:bg-(--color-border)"
             >
               <Icon path={mdiClose} size={18} />
             </button>
