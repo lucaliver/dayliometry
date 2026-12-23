@@ -1,29 +1,49 @@
 # Dayliometry
 
-A local dashboard for [Daylio](https://daylio.net/) CSV exports, built to show mood and activity trends across multiple years instead of one year at a time. Not affiliated with Daylio.
+A local dashboard for [Daylio](https://daylio.net/) CSV exports. It shows mood and activity trends across all your years, not one year at a time. Not affiliated with Daylio.
 
-Runs entirely in the browser. No backend, no accounts, no data leaves your device. No export at hand? The upload screen can open it with sample data.
+**[Open Dayliometry](https://lucaliver.github.io/dayliometry/)**
+
+Runs entirely in the browser: no backend, no accounts, no data leaves your device. No export at hand? The upload screen can open it with sample data.
 
 <p align="center">
-  <img src=".github/demo.gif" alt="Dayliometry demo" width="600">
+  <img src=".github/demo.gif" alt="Dayliometry on a phone, with sample data: overview, moods, activities, notes and highlights" width="360">
 </p>
 
 ## Features
 
-- Mood timeline with monthly average and moving average, showing months without entries as gaps
-- Year over year comparison of mood, frequency and activity diversity, matching partial years with the same period of the year before
-- Activities that go with better or worse days, on the same day and on the day after, compared within the same month and with the days behind each
-- A page for every activity: its trend, moods and the activities it goes with
+**Overview**
+
 - Insights ranked by how clear the pattern is
-- Activity change ranking (risers and fallers) with sparklines
-- Activity heatmap
-- Mood distribution over time
-- Scales level breakdown against mood, monthly trend, weekday pattern and activities correlation
+- Mood timeline with monthly and moving averages, showing months without entries as gaps
+- Year over year comparison, matching partial years with the same period of the year before
+
+**Moods**
+
+- Mix of moods in each year
 - Best days, with the details of each one
-- Notes word search and frequency analysis, ignoring common English words
+- Scales against mood, over time, by weekday and with the activities that go with them
+
+**Activities**
+
+- Activities that go with better or worse days, on the same day and on the day after, with the number of days behind each
+- A page for every activity: its trend, moods and the activities it goes with
+- Rising, falling and steady activities, and a heatmap by year
+
+**Notes**
+
+- Most used words, words typical of each mood and note length
+- Word search: how often, in which moods and how it changed
+
+**Highlights**
+
 - Achievements for unusual patterns
-- Any number of moods, activities and scales, in any language
 - Year in review card to save or share as an image
+
+**Your data, your way**
+
+- Any number of moods, activities and scales, with names in any language. You confirm the order of your moods. Only English common words are left out of the word cloud
+- Sections you do not need can be hidden
 - Optional saving in the browser, off by default, with one click to delete
 
 ## Principles

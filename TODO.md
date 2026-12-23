@@ -134,7 +134,7 @@ The rules of phase 6 apply here too.
 ### Wrap-up
 
 - [ ] **Check phones, keyboard, contrast and the saved share card** with every test CSV, and compare the speed with the first measurement.
-- [ ] **Update the README and record a new demo.** `.github/demo.gif` shows the old interface.
+- [x] **Update the README and record a new demo.**
 
 ### Tooling
 
