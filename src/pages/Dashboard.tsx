@@ -12,6 +12,8 @@ import { NotesAnalysis } from "../components/NotesAnalysis";
 import { YearInReview } from "../components/YearInReview";
 import { Achievements } from "../components/Achievements";
 import { KeyInsights } from "../components/KeyInsights";
+import { Card } from "../components/Card";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Reveal } from "../components/Reveal";
 import { SectionsMenu } from "../components/SectionsMenu";
 import { UploadIcon } from "../components/icons";
@@ -158,7 +160,17 @@ export function Dashboard() {
         ) : (
           visibleSections.map((section, i) => (
             <Reveal key={section.id} index={i}>
-              {section.node}
+              <ErrorBoundary
+                fallback={
+                  <Card title={section.label}>
+                    <p className="text-sm text-(--color-text-secondary)">
+                      This section could not be shown. The others are not affected.
+                    </p>
+                  </Card>
+                }
+              >
+                {section.node}
+              </ErrorBoundary>
             </Reveal>
           ))
         )}

@@ -178,7 +178,7 @@ export function ShareCardPreview({
             fill={rounded > 0 ? C.accent : C.negative}
           >
             {rounded > 0 ? "+" : ""}
-            {rounded}% vs. {data.isPartial ? "same period of " : ""}
+            {rounded}% vs. {data.comparesPartOfYear ? "same period of " : ""}
             {data.year - 1}
           </text>,
         );

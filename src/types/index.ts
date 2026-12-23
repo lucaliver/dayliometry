@@ -43,6 +43,11 @@ export interface YearlyMoodReference {
   avgMood: number;
 }
 
+export interface ComparedPeriod {
+  from: Date;
+  to: Date;
+}
+
 export interface YearOverYearRow {
   year: number;
   isPartial: boolean;
@@ -52,6 +57,7 @@ export interface YearOverYearRow {
   avgMoodDeltaPct: number | null;
   entryCountDeltaPct: number | null;
   activityDiversityDeltaPct: number | null;
+  comparedPeriod: ComparedPeriod | null; // part of the previous year used, null when all of it
 }
 
 export interface ActivityYearStat {
@@ -72,10 +78,17 @@ export interface StandoutDaysResult {
   bestMonth: { month: string; avgMood: number; count: number } | null;
 }
 
+export interface RichTextPart {
+  text: string;
+  tone?: "strong" | "positive" | "negative";
+}
+
+export type RichText = RichTextPart[];
+
 export interface Achievement {
   id: string;
   title: string;
-  description: string;
+  description: RichText;
 }
 
 export interface WordFrequency {
@@ -157,6 +170,7 @@ export interface YearInReviewData {
   isPartial: boolean;
   avgMood: number; // 0 = worst mood, moodOrder.length - 1 = best mood
   avgMoodDeltaPct: number | null; // vs. the same period of the previous calendar year; null when not comparable
+  comparesPartOfYear: boolean;
   entryCount: number;
   daysTracked: number;
   spanDays: number;
@@ -239,5 +253,5 @@ export interface DashboardData {
   notesAnalysis: NotesAnalysisScope[];
   noteSearch: NoteSearchIndex;
   yearInReview: YearInReviewData[];
-  insights: string[];
+  insights: RichText[];
 }

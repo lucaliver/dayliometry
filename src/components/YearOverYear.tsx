@@ -1,6 +1,7 @@
 import type { YearOverYearRow } from "../types";
 import { Card } from "./Card";
 import { MoodFace } from "./MoodFace";
+import { formatShortDate } from "../lib/format";
 
 function Delta({ value }: { value: number | null }) {
   if (value === null) return null;
@@ -24,7 +25,7 @@ const cellClass = "px-4 py-2.5 whitespace-nowrap";
 
 export function YearOverYear({ rows, moodOrder }: { rows: YearOverYearRow[]; moodOrder: string[] }) {
   return (
-    <Card title="Year over year" subtitle="Each year compared to the one before it, over the same months and days when one is partial">
+    <Card title="Year over year" subtitle="Each year compared to the one before it, or to the same part of it when a year is partial">
       {/* Clipped one level up: see ActivityHeatmap.tsx. */}
       <div className="overflow-hidden rounded-xl">
         <div className="thin-scrollbar overflow-x-auto">
@@ -35,7 +36,7 @@ export function YearOverYear({ rows, moodOrder }: { rows: YearOverYearRow[]; moo
                   Year
                 </th>
                 {rows.map((row) => (
-                  <th key={row.year} className={`${cellClass} text-left`}>
+                  <th key={row.year} className={`${cellClass} text-left align-top`}>
                     <div className="flex items-center gap-1.5">
                       <span className="text-base font-bold tracking-tight">{row.year}</span>
                       {row.isPartial && (
@@ -44,6 +45,12 @@ export function YearOverYear({ rows, moodOrder }: { rows: YearOverYearRow[]; moo
                         </span>
                       )}
                     </div>
+                    {row.comparedPeriod && (
+                      <p className="mt-0.5 text-xs font-normal text-(--color-text-secondary)">
+                        vs. {formatShortDate(row.comparedPeriod.from)} –{" "}
+                        {formatShortDate(row.comparedPeriod.to)}, {row.year - 1}
+                      </p>
+                    )}
                   </th>
                 ))}
               </tr>

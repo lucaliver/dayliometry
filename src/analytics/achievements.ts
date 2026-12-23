@@ -1,5 +1,6 @@
 import type { Achievement, ScoredEntry } from "../types";
 import { formatDate } from "../lib/format";
+import { rich, strong } from "../lib/richText";
 import { minutesOfDay, MS_PER_DAY } from "../lib/date";
 
 /** Set so a badge means a real pattern, not a one-off accident. */
@@ -37,7 +38,7 @@ function findNightOwl(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "night-owl",
     title: "Night Owl",
-    description: `${count} ${count === 1 ? "entry" : "entries"} logged between midnight and 4 AM, when the sane world was asleep.`,
+    description: rich`${strong(count)} ${count === 1 ? "entry" : "entries"} logged between midnight and 4 AM, when the sane world was asleep.`,
   };
 }
 
@@ -50,7 +51,7 @@ function findEarlyBird(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "early-bird",
     title: "Early Bird",
-    description: `${count} ${count === 1 ? "entry" : "entries"} logged before 7 AM. Rise and shine.`,
+    description: rich`${strong(count)} ${count === 1 ? "entry" : "entries"} logged before 7 AM. Rise and shine.`,
   };
 }
 
@@ -79,7 +80,7 @@ function findTheRegular(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "the-regular",
     title: "The Regular",
-    description: `"${best.activity}" showed up ${best.streak} days in a row at one point. That's not a phase, that's a lifestyle.`,
+    description: rich`${strong(`"${best.activity}"`)} showed up ${strong(best.streak)} days in a row at one point. That's not a phase, that's a lifestyle.`,
   };
 }
 
@@ -97,7 +98,7 @@ function findOneHitWonders(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "one-hit-wonders",
     title: "One-Hit Wonders",
-    description: `${oneHit.length} activities you logged exactly once and never mentioned again, including "${oneHit[0][0]}."`,
+    description: rich`${strong(oneHit.length)} activities you logged exactly once and never mentioned again, including ${strong(`"${oneHit[0][0]}."`)}`,
   };
 }
 
@@ -118,7 +119,7 @@ function findGreatDisappearance(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "great-disappearance",
     title: "The Great Disappearance",
-    description: `Your longest break from logging lasted ${maxGap} days, between ${formatDate(new Date(`${start}T00:00:00`))} and ${formatDate(new Date(`${end}T00:00:00`))}.`,
+    description: rich`Your longest break from logging lasted ${strong(maxGap)} days, between ${strong(formatDate(new Date(`${start}T00:00:00`)))} and ${strong(formatDate(new Date(`${end}T00:00:00`)))}.`,
   };
 }
 
@@ -140,7 +141,7 @@ function findGroundhogDay(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "groundhog-day",
     title: "Groundhog Day",
-    description: `You logged this exact same set of activities on ${best.days} different days: "${best.activities.join(", ")}."`,
+    description: rich`You logged this exact same set of activities on ${strong(best.days)} different days: ${strong(`"${best.activities.join(", ")}."`)}`,
   };
 }
 
@@ -150,7 +151,7 @@ function findWarAndPeace(entries: ScoredEntry[]): Achievement | null {
   return {
     id: "war-and-peace",
     title: "War and Peace",
-    description: `Your longest note ran ${wordiest.noteWords.length} words, on ${formatDate(wordiest.date)}.`,
+    description: rich`Your longest note ran ${strong(wordiest.noteWords.length)} words, on ${strong(formatDate(wordiest.date))}.`,
   };
 }
 
@@ -167,7 +168,7 @@ function findMoodRollercoaster(entries: ScoredEntry[], moodOrder: string[]): Ach
   return {
     id: "mood-rollercoaster",
     title: "Mood Rollercoaster",
-    description: `Biggest back-to-back swing: "${biggest.a.mood}" on ${formatDate(biggest.a.date)}, then "${biggest.b.mood}" on ${formatDate(biggest.b.date)}.`,
+    description: rich`Biggest back-to-back swing: ${strong(`"${biggest.a.mood}"`)} on ${strong(formatDate(biggest.a.date))}, then ${strong(`"${biggest.b.mood}"`)} on ${strong(formatDate(biggest.b.date))}.`,
   };
 }
 
@@ -178,7 +179,7 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
   const originStory: Achievement = {
     id: "origin-story",
     title: "The Origin Story",
-    description: `Your very first entry was on ${formatDate(first.date)}, feeling "${first.mood}."`,
+    description: rich`Your very first entry was on ${strong(formatDate(first.date))}, feeling ${strong(`"${first.mood}."`)}`,
   };
 
   const totalActivities = new Set(entries.flatMap((e) => e.activities)).size;
@@ -188,7 +189,7 @@ export function getAchievements(entries: ScoredEntry[], moodOrder: string[]): Ac
       ? {
           id: "completionist",
           title: "The Completionist",
-          description: `${totalActivities} different activities logged across your whole history.`,
+          description: rich`${strong(totalActivities)} different activities logged across your whole history.`,
         }
       : null;
 

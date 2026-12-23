@@ -1,4 +1,4 @@
-import type { ScoredEntry } from "../types";
+import type { ComparedPeriod, ScoredEntry } from "../types";
 import { mean } from "../lib/collections";
 
 export function pctDelta(current: number, previous: number): number | null {
@@ -19,7 +19,11 @@ export function moodPctDelta(current: ScoredEntry[], previous: ScoredEntry[]): n
 export function getComparablePeriods(
   entries: ScoredEntry[],
   year: number,
-): { current: ScoredEntry[]; previous: ScoredEntry[] } | null {
+): {
+  current: ScoredEntry[];
+  previous: ScoredEntry[];
+  period: ComparedPeriod | null;
+} | null {
   const first = entries[0];
   const last = entries[entries.length - 1];
   const monthDay = (e: ScoredEntry) => e.fullDate.slice(5);
@@ -32,5 +36,10 @@ export function getComparablePeriods(
     );
   const current = inPeriod(year);
   const previous = inPeriod(year - 1);
-  return current.length > 0 && previous.length > 0 ? { current, previous } : null;
+  if (current.length === 0 || previous.length === 0) return null;
+
+  const isWholeYear = from === "01-01" && to === "12-31";
+  const dayOfPreviousYear = (day: string) => new Date(`${year - 1}-${day}T00:00:00`);
+  const period = isWholeYear ? null : { from: dayOfPreviousYear(from), to: dayOfPreviousYear(to) };
+  return { current, previous, period };
 }

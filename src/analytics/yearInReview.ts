@@ -21,6 +21,7 @@ function summarize(
   isPartial: boolean,
   moodOrder: string[],
   avgMoodDeltaPct: number | null,
+  comparesPartOfYear: boolean,
 ): YearInReviewData {
   const avgMood = mean(scopeEntries.map((e) => e.moodValue));
   const daysTracked = new Set(scopeEntries.map((e) => e.fullDate)).size;
@@ -69,6 +70,7 @@ function summarize(
     isPartial,
     avgMood,
     avgMoodDeltaPct,
+    comparesPartOfYear,
     entryCount: scopeEntries.length,
     daysTracked,
     spanDays,
@@ -102,12 +104,21 @@ export function getYearInReview(entries: ScoredEntry[], moodOrder: string[]): Ye
     const avgMoodDeltaPct = comparable && moodPctDelta(comparable.current, comparable.previous);
 
     results.push(
-      summarize(byYear.get(year)!, String(year), year, spanDays, isPartial, moodOrder, avgMoodDeltaPct),
+      summarize(
+        byYear.get(year)!,
+        String(year),
+        year,
+        spanDays,
+        isPartial,
+        moodOrder,
+        avgMoodDeltaPct,
+        Boolean(comparable?.period),
+      ),
     );
   }
 
   const totalSpanDays = Math.round((overallEnd.getTime() - overallStart.getTime()) / MS_PER_DAY) + 1;
-  results.push(summarize(entries, "All time", null, totalSpanDays, false, moodOrder, null));
+  results.push(summarize(entries, "All time", null, totalSpanDays, false, moodOrder, null, false));
 
   return results;
 }

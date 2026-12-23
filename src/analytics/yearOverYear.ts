@@ -36,6 +36,7 @@ export function getYearOverYear(entries: ScoredEntry[]): YearOverYearRow[] {
       activityDiversityDeltaPct:
         comparable &&
         pctDelta(countActivities(comparable.current), countActivities(comparable.previous)),
+      comparedPeriod: comparable && comparable.period,
     };
   });
 }

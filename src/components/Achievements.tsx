@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from "react";
 import type { Achievement } from "../types";
 import { Card } from "./Card";
+import { RichTextView } from "./RichTextView";
 import { ShowMoreButton } from "./ShowMoreButton";
 import {
   BadgeIcon,
@@ -31,23 +32,6 @@ const ICONS: Record<string, ComponentType<{ size?: number; className?: string }>
   completionist: TrophyIcon,
 };
 
-const DATE_RE = /\b[A-Z][a-z]+\s\d{1,2},\s\d{4}\b/;
-const TOKEN_RE = new RegExp(`("[^"]+"|${DATE_RE.source}|\\b\\d+\\b)`, "g");
-const BOLD_RE = new RegExp(`^(${DATE_RE.source}|\\d+)$`);
-
-function renderDescription(text: string) {
-  const parts = text.split(TOKEN_RE);
-  return parts.map((part, i) =>
-    part.startsWith('"') || BOLD_RE.test(part) ? (
-      <strong key={i} className="font-semibold text-(--color-text-primary)">
-        {part}
-      </strong>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
-  );
-}
-
 export function Achievements({ achievements }: { achievements: Achievement[] }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -73,7 +57,7 @@ export function Achievements({ achievements }: { achievements: Achievement[] }) 
               <div className="min-w-0">
                 <p className="font-semibold tracking-tight">{a.title}</p>
                 <p className="mt-0.5 text-sm text-(--color-text-secondary)">
-                  {renderDescription(a.description)}
+                  <RichTextView parts={a.description} />
                 </p>
               </div>
             </li>

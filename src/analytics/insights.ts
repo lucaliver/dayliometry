@@ -1,4 +1,5 @@
-import type { ActivityYearStat, YearOverYearRow } from "../types";
+import type { ActivityYearStat, RichText, YearOverYearRow } from "../types";
+import { rich, signedPct, strong } from "../lib/richText";
 
 /** Moods are stored from 0 but Daylio counts them from 1. */
 function formatMood(value: number, moodOrder: string[]): string {
@@ -25,7 +26,7 @@ function formatOrdinalDate(date: Date): string {
   return `${ordinal(date.getDate())} ${month} ${date.getFullYear()}`;
 }
 
-function getAnniversaryInsight(startDate: Date): string {
+function getAnniversaryInsight(startDate: Date): RichText | null {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const next = new Date(startDate);
@@ -33,9 +34,9 @@ function getAnniversaryInsight(startDate: Date): string {
   if (next.getTime() < today.getTime()) next.setFullYear(now.getFullYear() + 1);
 
   const years = next.getFullYear() - startDate.getFullYear();
-  if (years < 1) return "";
+  if (years < 1) return null;
 
-  return `On ${formatOrdinalDate(next)}, it'll be your ${ordinal(years)} Daylio anniversary!`;
+  return rich`On ${strong(formatOrdinalDate(next))}, it'll be your ${strong(`${ordinal(years)} Daylio anniversary`)}!`;
 }
 
 export function getInsights(
@@ -43,15 +44,15 @@ export function getInsights(
   activityStats: ActivityYearStat[],
   moodOrder: string[],
   startDate: Date,
-): string[] {
-  const insights: string[] = [];
+): RichText[] {
+  const insights: RichText[] = [];
 
   const fullYears = yearOverYear.filter((y) => !y.isPartial);
   const candidateYears = fullYears.length > 0 ? fullYears : yearOverYear;
   const bestYear = [...candidateYears].sort((a, b) => b.avgMood - a.avgMood)[0];
   if (bestYear) {
     insights.push(
-      `${bestYear.year} was your best-tracked year for mood, averaging ${formatMood(bestYear.avgMood, moodOrder)}${bestYear.isPartial ? " (partial year)" : ""}.`,
+      rich`${strong(bestYear.year)} was your best-tracked year for mood, averaging ${formatMood(bestYear.avgMood, moodOrder)}${bestYear.isPartial ? " (partial year)" : ""}.`,
     );
   }
 
@@ -67,12 +68,9 @@ export function getInsights(
     }
   }
   if (biggestEntryChange) {
-    // Rounded before the sign is picked, to avoid "-0%".
-    const rounded = Math.round(biggestEntryChange.entryCountDeltaPct!);
-    if (rounded !== 0) {
-      const sign = rounded > 0 ? "+" : "-";
+    if (Math.round(biggestEntryChange.entryCountDeltaPct!) !== 0) {
       insights.push(
-        `Logging activity in ${biggestEntryChange.year} changed ${sign}${Math.abs(rounded)}% vs. the year before.`,
+        rich`Logging activity in ${strong(biggestEntryChange.year)} changed ${signedPct(biggestEntryChange.entryCountDeltaPct!)} vs. the year before.`,
       );
     }
   }
@@ -81,14 +79,14 @@ export function getInsights(
   const mostImproved = [...meaningfulActivities].sort((a, b) => b.trend - a.trend)[0];
   if (mostImproved && mostImproved.trend > 1) {
     insights.push(
-      `"${mostImproved.activity}" climbed the most: +${mostImproved.trend.toFixed(0)}% of tracked days from first year to last.`,
+      rich`${strong(`"${mostImproved.activity}"`)} climbed the most: ${signedPct(mostImproved.trend)} of tracked days from first year to last.`,
     );
   }
 
   const mostDeclined = [...meaningfulActivities].sort((a, b) => a.trend - b.trend)[0];
   if (mostDeclined && mostDeclined.trend < -1) {
     insights.push(
-      `"${mostDeclined.activity}" faded the most: ${mostDeclined.trend.toFixed(0)}% of tracked days from first year to last.`,
+      rich`${strong(`"${mostDeclined.activity}"`)} faded the most: ${signedPct(mostDeclined.trend)} of tracked days from first year to last.`,
     );
   }
 
@@ -98,7 +96,7 @@ export function getInsights(
   )[0];
   if (mostStable) {
     insights.push(
-      `"${mostStable.activity}" has been the most consistent habit, holding steady at around ${mostStable.overallPctDays.toFixed(0)}% of tracked days.`,
+      rich`${strong(`"${mostStable.activity}"`)} has been the most consistent habit, holding steady at around ${strong(`${mostStable.overallPctDays.toFixed(0)}%`)} of tracked days.`,
     );
   }
 

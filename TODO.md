@@ -25,14 +25,15 @@ Write one failing test for each calculation bug before fixing it. The React keys
 
 No visible changes, done before new features build on this code.
 
-- [ ] **Return structured data from `src/analytics/insights.ts` and `achievements.ts`.** The components currently work out the styling by parsing the sentences.
-- [ ] **Add an error boundary per section**, so one error does not blank the whole page.
-- [ ] **Remove code comments across `src`**, keeping only the important ones: non-obvious constraints, Daylio export quirks, browser workarounds and the reasons behind statistical thresholds. Shorten those that stay, and drop every reference to `Plan.md` and `TECH_DOC`, which are not in the repo.
+- [x] **Return structured data from `src/analytics/insights.ts` and `achievements.ts`.** The components currently work out the styling by parsing the sentences.
+- [x] **Add an error boundary per section**, so one error does not blank the whole page.
+- [x] **Remove code comments across `src`**, keeping only the important ones: non-obvious constraints, Daylio export quirks, browser workarounds and the reasons behind statistical thresholds. Shorten those that stay, and drop every reference to `Plan.md` and `TECH_DOC`, which are not in the repo.
 
 ## Phase 4: User experience
 
 - [ ] **Keep data across refreshes:** opt-in local storage, with a clear-data button. Needs the error boundary, so bad saved data cannot lock the user out.
 - [ ] **Show empty months as gaps in the share card chart too.** `monthlySparkline` in `src/analytics/yearInReview.ts` still skips them.
+- [ ] **Let every earned achievement show.** `getAchievements` keeps only the first six of eight, so War and Peace and Mood Rollercoaster never appear for long histories.
 - [ ] **Add in-page navigation:** the dashboard is over 6,000 px tall.
 - [ ] **Fix ARIA patterns** alongside the navigation: tabs have no tab panels, and the sections menu uses `role="menu"` around checkboxes.
 - [ ] **Filter common words out of the word cloud** ("the", "with", "that"), in more than one language.
