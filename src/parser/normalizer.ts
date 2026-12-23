@@ -5,36 +5,45 @@ import { minutesOfDay } from "../lib/date";
 /** Two letters, so search can find words like "tv" and "yt". */
 export const MIN_WORD_LENGTH = 2;
 
-/** Tells an elision ("l'art") from an English contraction ("it's", "we'll"). */
-const MIN_ELIDED_STEM = 3;
+/** Scripts written without spaces between words. */
+export const UNSPACED_SCRIPTS =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
-/** French, Italian and Catalan. A closed list, so English keeps "y'all" and "o'clock" whole. */
-const ELIDING_DETERMINERS = new Set(["l", "d", "j", "n", "c", "m", "t", "s", "qu", "un"]);
+const segmenter =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "word" })
+    : null;
 
-/** Counts "l'art" and "art" as the same word. */
-function stripElidedPrefix(token: string): string {
-  const match = /^(\p{L}{1,2})'(\p{L}.*)$/u.exec(token);
-  if (!match) return token;
-  const [, determiner, stem] = match;
-  return ELIDING_DETERMINERS.has(determiner) && stem.length >= MIN_ELIDED_STEM ? stem : token;
+/** "l'art" counts as "art". Going by length alone works in any language and keeps "it's" and
+ * "we'll" whole. */
+function stripShortPrefix(token: string): string {
+  return token.replace(/^\p{L}{1,2}'(?=\p{L}{3})/u, "");
 }
 
 /** Works in any language and script. Also used on search queries, which must follow the same
  * rules. */
 export function splitWords(text: string): string[] {
-  return text
-    .replace(/<br\s*\/?>/gi, " ")
-    // Phone keyboards turn ' into a typographic apostrophe.
-    .replace(/[\u2018\u2019\u02bc]/g, "'")
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}']+/u)
-    .map((token) => stripElidedPrefix(token.replace(/^'+|'+$/g, "")))
-    .filter(Boolean);
+  return (
+    text
+      .replace(/<br\s*\/?>/gi, " ")
+      // Phone keyboards turn ' into a typographic apostrophe.
+      .replace(/[\u2018\u2019\u02bc]/g, "'")
+      .normalize("NFC")
+      .toLowerCase()
+      // Many scripts write vowels as separate marks.
+      .split(/[^\p{L}\p{M}\p{N}']+/u)
+      .flatMap((token) =>
+        segmenter && UNSPACED_SCRIPTS.test(token)
+          ? Array.from(segmenter.segment(token), (s) => s.segment)
+          : stripShortPrefix(token.replace(/^'+|'+$/g, "")),
+      )
+      .filter(Boolean)
+  );
 }
 
 function tokenizeNote(text: string): string[] {
   return splitWords(text).filter(
-    (w) => w.length >= MIN_WORD_LENGTH && /\p{L}/u.test(w),
+    (w) => /\p{L}/u.test(w) && (w.length >= MIN_WORD_LENGTH || /\p{Script=Han}/u.test(w)),
   );
 }
 
@@ -93,7 +102,6 @@ export function normalizeRows(rows: RawDaylioRow[]): Entry[] {
     entries.push({
       fullDate,
       date,
-      weekday: (row.weekday ?? "").trim(),
       time: (row.time ?? "").trim(),
       mood,
       activities,

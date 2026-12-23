@@ -17,7 +17,7 @@ import { ShowMoreButton } from "./ShowMoreButton";
 import { Tabs } from "./Tabs";
 import { TOOLTIP_STYLE } from "../lib/chart";
 import { moodColor } from "../lib/color";
-import { formatDate, formatMonthShort } from "../lib/format";
+import { formatDate, formatMonthShort, formatWeekday } from "../lib/format";
 
 /** Moods are stored from 0 but Daylio counts them from 1. */
 function displayMood(moodValue: number): string {
@@ -241,7 +241,7 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
             {scale.byWeekday.map((day) => (
               <li key={day.dayIndex} className="flex items-center gap-2.5">
                 <span className="w-10 shrink-0 truncate text-sm text-(--color-text-secondary)">
-                  {day.weekday.slice(0, 3)}
+                  {formatWeekday(day.dayIndex)}
                 </span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-(--color-surface-2)">
                   {day.avgValue !== null && (

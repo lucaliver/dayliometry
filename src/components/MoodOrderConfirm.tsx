@@ -1,19 +1,18 @@
 import { mdiChevronDown, mdiChevronUp, mdiDrag } from "@mdi/js";
 import { useState } from "react";
-import { inferMoodOrder } from "../parser/moodInference";
+import { suggestMoodOrder } from "../parser/moodInference";
 import { useData } from "../data/useData";
 import { moodColor } from "../lib/color";
 import { MoodFace } from "./MoodFace";
 import { Icon } from "./Icon";
 
 export function MoodOrderConfirm() {
-  const { rawEntries, storageStatus, confirmMoodOrder } = useData();
+  const { rawEntries, previousOrder, storageStatus, confirmMoodOrder } = useData();
   const [remember, setRemember] = useState(storageStatus === "saved");
   // Shown best to worst here. The rest of the app uses worst to best, so the order is reversed
   // on the way in and out.
-  const [order, setOrder] = useState<string[]>(() =>
-    rawEntries ? [...inferMoodOrder(rawEntries)].reverse() : [],
-  );
+  const [suggestion] = useState(() => suggestMoodOrder(rawEntries ?? [], previousOrder));
+  const [order, setOrder] = useState<string[]>(() => [...suggestion.order].reverse());
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   function moveTo(targetIndex: number) {
@@ -43,8 +42,20 @@ export function MoodOrderConfirm() {
       <main className="w-full max-w-md animate-fade-in-up">
         <h1 className="mb-2 text-center text-3xl font-extrabold tracking-tight">Your moods</h1>
         <p className="mb-6 text-center text-(--color-text-secondary)">
-          Are they in order, from best to worst? <br />
-          If not, use the arrows or drag them.
+          {suggestion.isKnown ? (
+            <>
+              Are they in order, from best to worst? <br />
+              If not, use the arrows or drag them.
+            </>
+          ) : (
+            <>
+              <strong className="text-(--color-text-primary)">
+                Put them in order, from best to worst.
+              </strong>{" "}
+              Some are your own, so we can't guess their place, and every chart depends on it. Use
+              the arrows or drag them.
+            </>
+          )}
         </p>
 
         <ul className="mb-6 rounded-3xl bg-(--color-surface) px-3 py-2">

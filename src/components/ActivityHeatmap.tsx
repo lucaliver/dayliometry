@@ -4,7 +4,6 @@ import type { ActivityYearStat } from "../types";
 import { Card } from "./Card";
 import { useScrollToEnd } from "../lib/useScrollToEnd";
 import { ShowMoreButton } from "./ShowMoreButton";
-import { ActivityIcon } from "./ActivityPill";
 import { useOpenActivity } from "./activityContext";
 import { Icon } from "./Icon";
 
@@ -107,7 +106,6 @@ export function ActivityHeatmap({ stats }: { stats: ActivityYearStat[] }) {
                   onClick={() => openActivity(activity.activity)}
                   className="sticky left-0 z-10 flex min-w-0 items-center gap-2 bg-(--color-surface) py-1 pr-2 text-left text-sm hover:text-(--color-accent)"
                 >
-                  <ActivityIcon activity={activity.activity} />
                   <span className="truncate">{activity.activity}</span>
                 </button>
                 {activity.byYear.map(({ year, pctDays }) => {

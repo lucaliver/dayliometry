@@ -36,7 +36,7 @@ No visible changes, done before new features build on this code.
 - [x] **Let every earned achievement show.** `getAchievements` keeps only the first six of eight, so War and Peace and Mood Rollercoaster never appear for long histories.
 - [x] **Add in-page navigation:** the dashboard is over 6,000 px tall.
 - [x] **Fix ARIA patterns** alongside the navigation: tabs have no tab panels, and the sections menu uses `role="menu"` around checkboxes.
-- [x] **Filter common words out of the word cloud** ("the", "with", "that"), in more than one language.
+- [x] **Filter common words out of the word cloud** ("the", "with", "that"), in English only: other languages are left as they are.
 - [x] **Replace the red-to-green heatmap scale:** red reads as "bad" when it only means "infrequent".
 - [x] **Add a "Try it with sample data" button** on the upload screen.
 
@@ -56,6 +56,7 @@ Steps are in order. The name comes first because the logo, share card and demo d
   - 2 moods or more than 10, with long names or emoji
   - no activities, or more than 100
   - no scales or many, with any number of levels, named or not
+- **No word lists tied to a language**, except the common English words and Daylio's own mood names, which are only a starting order. Use the browser's language features instead.
 - **Fluid and easy to use comes before looks.** The restyle must not make the site slower or harder to use:
   - scrolling, tabs and filters respond at once, on mid-range phones and with 10 years of entries too
   - animations are short, never delay an action and respect reduced motion
@@ -96,7 +97,7 @@ Reference: the screenshots in `daylio_screenshots/`, kept out of the repository.
 - [x] **Mood faces** closer to Daylio's, also in the favicon and the share card.
 - [x] **Icons**, from an openly licensed set, must be similar to Daylio's:
   - sections: a coloured disc with a dark symbol next to each title, as in Daylio's "More" screen
-  - activities: outlined pills, matched by activity name, with a neutral icon when nothing matches
+  - activities: outlined pills. The icons matched by name were removed later, because they only worked in a few languages
 
 ### 6.3 Restyle: screens
 

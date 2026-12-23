@@ -17,7 +17,6 @@ function history(
       {
         fullDate: `${date.getFullYear()}-${month}-${String(date.getDate()).padStart(2, "0")}`,
         date,
-        weekday: "",
         time: "20:00",
         mood: String(day.mood),
         moodValue: day.mood,

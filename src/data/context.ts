@@ -5,6 +5,7 @@ export interface DataContextValue {
   rawEntries: Entry[] | null;
   distinctMoods: string[];
   moodOrder: string[] | null;
+  previousOrder: string[] | null;
   dashboardData: DashboardData | null;
   isSample: boolean;
   loadEntries: (entries: Entry[]) => void;

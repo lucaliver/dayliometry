@@ -37,14 +37,14 @@ export function ShareCardPreview({
   {
     const fs = 34;
     const by = baseline(y, fs);
-    const dayW = measureWidth("Day", fs, 800);
+    const daylioW = measureWidth("Daylio", fs, 800);
     nodes.push(
       <g key="brand">
         <text x={PAD} y={by} fontSize={fs} fontWeight={800} fill={C.textPrimary}>
-          Day
+          Daylio
         </text>
-        <text x={PAD + dayW} y={by} fontSize={fs} fontWeight={800} fill={C.accent}>
-          liometry
+        <text x={PAD + daylioW} y={by} fontSize={fs} fontWeight={800} fill={C.accent}>
+          metry
         </text>
       </g>,
     );
@@ -480,7 +480,7 @@ export function ShareCardPreview({
           fontWeight={800}
           fill={C.textSecondary}
         >
-          Dayliometry
+          Daylio<tspan fill={C.accent}>metry</tspan>
         </text>
       </g>,
     );

@@ -124,20 +124,15 @@ function buildByWeekday(
 ): ScaleWeekdayStat[] {
   if (readings.length < MIN_ENTRIES_FOR_WEEKDAY) return [];
 
-  const buckets = Array.from({ length: 7 }, () => ({ values: [] as number[], label: "" }));
+  const buckets = Array.from({ length: 7 }, () => [] as number[]);
   for (const { entry, value } of readings) {
-    const bucket = buckets[mondayFirstIndex(entry.date)];
-    bucket.values.push(value);
-    // The CSV's own weekday name keeps the export's language.
-    if (!bucket.label && entry.weekday) bucket.label = entry.weekday;
+    buckets[mondayFirstIndex(entry.date)].push(value);
   }
 
-  const fallback = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  return buckets.map((bucket, dayIndex) => ({
+  return buckets.map((values, dayIndex) => ({
     dayIndex,
-    weekday: bucket.label || fallback[dayIndex],
-    avgValue: bucket.values.length > 0 ? mean(bucket.values) : null,
-    count: bucket.values.length,
+    avgValue: values.length > 0 ? mean(values) : null,
+    count: values.length,
   }));
 }
 

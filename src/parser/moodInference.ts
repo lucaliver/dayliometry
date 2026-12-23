@@ -10,23 +10,26 @@ const KNOWN_ORDERS: string[][] = [
   ["péssimo", "mau", "mais ou menos", "bom", "ótimo"],
 ];
 
-export function inferMoodOrder(entries: Entry[]): string[] {
-  const distinct = Array.from(new Set(entries.map((e) => e.mood)));
-  const normalize = (s: string) => s.trim().toLowerCase();
-  const distinctNormalized = new Set(distinct.map(normalize));
+const normalize = (mood: string) => mood.trim().toLowerCase();
 
-  for (const known of KNOWN_ORDERS) {
-    if (
-      known.length === distinct.length &&
-      known.every((label) => distinctNormalized.has(label))
-    ) {
-      return known.map(
-        (label) => distinct.find((d) => normalize(d) === label) ?? label,
-      );
-    }
-  }
+/** A starting order for the user to check, worst to best. `isKnown` is false when some moods are
+ * neither Daylio's own nor in `previousOrder`: those come first, in no meaningful order. */
+export function suggestMoodOrder(
+  entries: Entry[],
+  previousOrder: string[] | null = null,
+): { order: string[]; isKnown: boolean } {
+  const moods = Array.from(new Set(entries.map((e) => e.mood))).sort((a, b) => a.localeCompare(b));
+  const candidates = [previousOrder ?? [], ...KNOWN_ORDERS].map((known) => {
+    const ranks = new Map(known.map((mood, i) => [normalize(mood), i]));
+    const rankOf = (mood: string) => ranks.get(normalize(mood)) ?? -1;
+    return { rankOf, missing: moods.filter((mood) => rankOf(mood) === -1).length };
+  });
+  const best = candidates.reduce((a, b) => (b.missing < a.missing ? b : a));
 
-  return [...distinct].sort((a, b) => a.localeCompare(b));
+  return {
+    order: moods.sort((a, b) => best.rankOf(a) - best.rankOf(b)),
+    isKnown: best.missing === 0,
+  };
 }
 
 export function applyMoodOrder(entries: Entry[], moodOrder: string[]): ScoredEntry[] {

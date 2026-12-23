@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { ActivityLink, MoodDifference } from "../types";
 import { MIN_DAYS } from "../analytics/activityLinks";
-import { ActivityIcon } from "./ActivityPill";
 import { useOpenActivity } from "./activityContext";
 import { Card } from "./Card";
 import { ShowMoreButton } from "./ShowMoreButton";
@@ -37,7 +36,6 @@ function DifferenceList({ title, rows, max }: { title: string; rows: Row[]; max:
                 onClick={() => openActivity(activity)}
                 className="flex w-full items-center gap-3 rounded-xl px-1 py-2.5 text-left transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2)"
               >
-                <ActivityIcon activity={activity} size={22} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="truncate">{activity}</span>

@@ -3,7 +3,7 @@ import { ActivityPill } from "./ActivityPill";
 import { Dialog } from "./Dialog";
 import { MoodFace } from "./MoodFace";
 import { MoodName } from "./MoodName";
-import { formatDate } from "../lib/format";
+import { formatDate, formatWeekday } from "../lib/format";
 
 export function EntryDetailDialog({
   entry,
@@ -20,7 +20,7 @@ export function EntryDetailDialog({
         <MoodFace index={entry.moodValue} total={moodOrder.length} size={60} />
         <div className="min-w-0">
           <p className="text-sm font-medium uppercase tracking-wide text-(--color-text-secondary)">
-            {entry.weekday}, {formatDate(entry.date)}
+            {formatWeekday((entry.date.getDay() + 6) % 7)}, {formatDate(entry.date)}
           </p>
           <p className="flex flex-wrap items-baseline gap-x-2.5 leading-tight">
             <MoodName index={entry.moodValue} moodOrder={moodOrder} className="text-2xl" />

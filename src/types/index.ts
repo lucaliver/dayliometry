@@ -10,7 +10,6 @@ export interface EntryScale {
 export interface Entry {
   fullDate: string; // ISO yyyy-mm-dd
   date: Date;
-  weekday: string;
   time: string;
   mood: string;
   activities: string[];
@@ -244,7 +243,6 @@ export interface ScaleLevelStat {
 
 export interface ScaleWeekdayStat {
   dayIndex: number; // 0 = Monday
-  weekday: string;
   avgValue: number | null; // null = never logged on this weekday
   count: number;
 }

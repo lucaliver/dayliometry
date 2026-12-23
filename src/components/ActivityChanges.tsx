@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { ActivityYearStat } from "../types";
-import { ActivityIcon } from "./ActivityPill";
 import { useOpenActivity } from "./activityContext";
 import { Card } from "./Card";
 import { Sparkline } from "./Sparkline";
@@ -23,7 +22,6 @@ function ActivityList({ items, color }: { items: ActivityYearStat[]; color: stri
             onClick={() => openActivity(a.activity)}
             className="flex w-full items-center gap-3 rounded-xl px-1 py-3 text-left transition-colors hover:bg-(--color-surface-2) active:bg-(--color-surface-2)"
           >
-            <ActivityIcon activity={a.activity} size={22} />
             <span className="min-w-0 flex-1 truncate">{a.activity}</span>
             <Sparkline values={a.byYear.map((y) => y.pctDays)} color={color} width={64} />
             <span className="w-12 shrink-0 text-right text-sm font-semibold" style={{ color }}>

@@ -1,13 +1,11 @@
 import { useMemo, type ReactNode } from "react";
 import type { ActivityLink, DashboardData, MoodDifference } from "../types";
 import { getActivityDetail } from "../analytics/activityDetail";
-import { activityIcon } from "../lib/activityIcons";
 import { formatDate, formatMonthShort } from "../lib/format";
 import { moodColor } from "../lib/color";
 import { ActivityPill } from "./ActivityPill";
 import { CardPart } from "./Card";
 import { Dialog } from "./Dialog";
-import { IconDisc } from "./Icon";
 import { MoodFace } from "./MoodFace";
 
 function DifferenceTile({ label, value }: { label: string; value: MoodDifference | null }) {
@@ -50,7 +48,6 @@ export function ActivityDialog({
   if (!detail) return null;
 
   const link: ActivityLink | undefined = activityLinks.find((l) => l.activity === activity);
-  const icon = activityIcon(activity);
   const { unit, periods } = detail.trend;
   const maxPeriod = Math.max(...periods.map((p) => p.pctDays ?? 0), 1);
   const maxMood = Math.max(...detail.moods.flatMap((m) => [m.pct, m.pctOthers ?? 0]), 1);
@@ -60,7 +57,6 @@ export function ActivityDialog({
   return (
     <Dialog label={activity} onClose={onClose}>
       <div className="mb-5 flex items-center gap-4 pr-12">
-        {icon && <IconDisc path={icon} color="var(--color-accent)" size={52} />}
         <div className="min-w-0">
           <h2 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere">
             {activity}

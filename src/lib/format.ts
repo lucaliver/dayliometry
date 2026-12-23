@@ -14,6 +14,12 @@ export function formatMonthYear(monthKey: string): string {
   });
 }
 
+/** 0 is Monday. */
+export function formatWeekday(dayIndex: number): string {
+  // 1 January 2024 was a Monday.
+  return new Date(2024, 0, 1 + dayIndex).toLocaleDateString(undefined, { weekday: "short" });
+}
+
 export function formatShortDate(date: Date): string {
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }

@@ -20,7 +20,7 @@ Runs entirely in the browser. No backend, no accounts, no data leaves your devic
 - Mood distribution over time
 - Scales level breakdown against mood, monthly trend, weekday pattern and activities correlation
 - Best days, with the details of each one
-- Notes word search and frequency analysis, ignoring common words in six languages
+- Notes word search and frequency analysis, ignoring common English words
 - Achievements for unusual patterns
 - Any number of moods, activities and scales, in any language
 - Year in review card to save or share as an image

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { DashboardData, Entry } from "../types";
-import { applyMoodOrder, inferMoodOrder } from "../parser/moodInference";
+import { applyMoodOrder, suggestMoodOrder } from "../parser/moodInference";
 import { getHistoryHeader } from "../analytics/historyHeader";
 import { getMonthlyMood, getYearlyReferences } from "../analytics/monthlyMood";
 import { getYearOverYear } from "../analytics/yearOverYear";
@@ -22,6 +22,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [saved] = useState(loadSavedData);
   const [rawEntries, setRawEntries] = useState<Entry[] | null>(saved?.entries ?? null);
   const [moodOrder, setMoodOrder] = useState<string[] | null>(saved?.moodOrder ?? null);
+  // Kept after a new upload, so the same moods do not have to be ordered again.
+  const [previousOrder, setPreviousOrder] = useState(moodOrder);
   const [isSample, setIsSample] = useState(false);
   const [storageStatus, setStorageStatus] = useState<DataContextValue["storageStatus"]>(
     saved ? "saved" : "off",
@@ -95,11 +97,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     },
     loadSample: (entries) => {
       setRawEntries(entries);
-      setMoodOrder(inferMoodOrder(entries));
+      setMoodOrder(suggestMoodOrder(entries).order);
       setIsSample(true);
     },
     storageStatus,
+    previousOrder,
     confirmMoodOrder: (order, remember) => {
+      setPreviousOrder(order);
       setMoodOrder(order);
       if (remember && rawEntries) store(rawEntries, order);
       else forgetSavedData();
