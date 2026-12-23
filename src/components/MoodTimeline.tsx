@@ -96,19 +96,22 @@ export function MoodTimeline({
               width={34}
             />
             <Tooltip
+              itemSorter={() => 0}
+              wrapperStyle={{ zIndex: 1 }}
               contentStyle={{
                 background: "var(--color-surface-2)",
                 border: "1px solid var(--color-border)",
                 borderRadius: 12,
               }}
               labelStyle={{ color: "var(--color-text-primary)" }}
-              formatter={(value: number, name: string) =>
+              formatter={(value, name) =>
                 name === "Words written"
                   ? [value, name]
-                  : [moodOrder[Math.round(value)] ?? value.toFixed(2), name]
+                  : [moodOrder[Math.round(Number(value))] ?? value, name]
               }
             />
             <Legend
+              itemSorter={null}
               wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }}
               iconType="circle"
               iconSize={8}
@@ -154,7 +157,7 @@ export function MoodTimeline({
               stroke={bestColor}
               strokeWidth={2.5}
               fill="url(#moodAreaFill)"
-              dot={({ cx, cy, index }: { cx: number; cy: number; index: number }) => (
+              dot={({ cx, cy, index }) => (
                 <g key={index}>
                   {isIsolated(index) && <circle cx={cx} cy={cy} r={3.5} fill={bestColor} />}
                 </g>

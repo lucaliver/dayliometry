@@ -49,14 +49,16 @@ export function MoodDistribution({
               width={44}
             />
             <Tooltip
+              itemSorter={() => 0}
+              wrapperStyle={{ zIndex: 1 }}
               contentStyle={{
                 background: "var(--color-surface-2)",
                 border: "1px solid var(--color-border)",
                 borderRadius: 12,
               }}
-              formatter={(value: number) => `${value.toFixed(0)}%`}
+              formatter={(value) => `${Number(value).toFixed(0)}%`}
             />
-            <Legend wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }} />
+            <Legend itemSorter={null} wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }} />
             {moodOrder.map((mood, i) => (
               <Bar
                 key={mood}

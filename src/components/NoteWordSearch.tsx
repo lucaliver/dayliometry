@@ -221,18 +221,20 @@ function TrendChart({
               width={38}
             />
             <Tooltip
+              itemSorter={() => 0}
+              wrapperStyle={{ zIndex: 1 }}
               contentStyle={{
                 background: "var(--color-surface-2)",
                 border: "1px solid var(--color-border)",
                 borderRadius: 12,
               }}
               labelStyle={{ color: "var(--color-text-primary)" }}
-              labelFormatter={(period: string) => {
-                const label = byYear ? period : formatMonthYear(period);
-                return `${label} · ${totalsByPeriod.get(period) ?? 0} written`;
+              labelFormatter={(label) => {
+                const period = String(label);
+                const title = byYear ? period : formatMonthYear(period);
+                return `${title} · ${totalsByPeriod.get(period) ?? 0} written`;
               }}
-              formatter={(value: number | string, name: string) => {
-                // recharts types omit null, but the share line can carry it.
+              formatter={(value, name) => {
                 if (typeof value !== "number") return ["no notes", name];
                 return name === "Share of notes"
                   ? [`${value.toFixed(0)}%`, name]
@@ -240,6 +242,7 @@ function TrendChart({
               }}
             />
             <Legend
+              itemSorter={null}
               wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }}
               iconType="circle"
               iconSize={8}

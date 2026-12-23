@@ -207,20 +207,23 @@ function ScalePanel({ scale, moodOrder }: { scale: ScaleStat; moodOrder: string[
                   width={24}
                 />
                 <Tooltip
+                  itemSorter={() => 0}
+                  wrapperStyle={{ zIndex: 1 }}
                   contentStyle={{
                     background: "var(--color-surface-2)",
                     border: "1px solid var(--color-border)",
                     borderRadius: 12,
                   }}
                   labelStyle={{ color: "var(--color-text-primary)" }}
-                  labelFormatter={formatMonthShort}
-                  formatter={(value: number, name: string) =>
+                  labelFormatter={(month) => formatMonthShort(String(month))}
+                  formatter={(value, name) =>
                     name === "Mood"
-                      ? [moodOrder[Math.round(value)] ?? displayMood(value), name]
-                      : [value.toFixed(2), name]
+                      ? [moodOrder[Math.round(Number(value))] ?? displayMood(Number(value)), name]
+                      : [Number(value).toFixed(2), name]
                   }
                 />
                 <Legend
+                  itemSorter={null}
                   wrapperStyle={{ fontSize: 12, color: "var(--color-text-secondary)" }}
                   iconType="circle"
                   iconSize={8}

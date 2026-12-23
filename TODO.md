@@ -42,6 +42,11 @@ No visible changes, done before new features build on this code.
 
 ## Phase 5: Upgrades and performance
 
-- [ ] **Upgrade major versions, one at a time:** Vite 8, TypeScript 7, ESLint 10, Recharts 3.
-- [ ] **Split the JavaScript bundle** (736 kB, 212 kB gzipped), for example by lazy-loading the dashboard. After Recharts 3, which changes the bundle size.
-- [ ] **Update the README:** add the new features, and fix the best/worst day drill-down, since only best days exist.
+- [x] **Upgrade major versions, one at a time:** Vite 8, TypeScript 6, ESLint 10, Recharts 3.
+- [x] **Split the JavaScript bundle** (736 kB, 212 kB gzipped), for example by lazy-loading the dashboard. After Recharts 3, which changes the bundle size.
+- [x] **Update the README:** add the new features, and fix the best/worst day drill-down, since only best days exist.
+
+## Later
+
+- [ ] **Upgrade to TypeScript 7** once `typescript-eslint` supports it (8.77 needs TypeScript below 6.1).
+- [ ] **Record a new README demo.** `.github/demo.gif` shows the old interface.
